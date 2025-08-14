@@ -1,0 +1,38 @@
+import { DataSource, DataSourceOptions } from 'typeorm';
+
+export function getDataSourceOptions(): DataSourceOptions {
+  const mode = process.env.MODE || 'standalone';
+
+  if (mode === 'saas') {
+    return {
+      type: 'postgres',
+      host: process.env.DB_HOST || 'localhost',
+      port: parseInt(process.env.DB_PORT || '5432'),
+      username: process.env.DB_USERNAME || 'postgres',
+      password: process.env.DB_PASSWORD || 'password',
+      database: process.env.DB_DATABASE || 'format_instruction_hub_db',
+      entities: ['src/entities/**/*.ts'],
+      migrations: ['src/migrations/postgres/**/*.ts'],
+      synchronize: false,
+      logging: false,
+    };
+  }
+
+  return {
+    type: 'sqlite',
+    database: process.env.DB_PATH || 'database.sqlite',
+    entities: ['src/entities/**/*.ts'],
+    migrations: ['src/migrations/sqlite/**/*.ts'],
+    synchronize: false,
+    logging: false,
+  };
+}
+
+export const AppDataSource = new DataSource(getDataSourceOptions());
+
+export async function initializeDatabase(): Promise<DataSource> {
+  if (!AppDataSource.isInitialized) {
+    await AppDataSource.initialize();
+  }
+  return AppDataSource;
+}

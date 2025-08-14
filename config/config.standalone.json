@@ -1,0 +1,21 @@
+{
+  "mode": "standalone",
+  "database": {
+    "type": "sqlite",
+    "database": "./data/prompts.db",
+    "synchronize": false,
+    "logging": false
+  },
+  "api": {
+    "port": 3001,
+    "pagination": {
+      "default_limit": 20,
+      "max_limit": 100
+    }
+  },
+  "features": {
+    "allow_export": false,
+    "allow_custom_benchmarks": true,
+    "allow_re_evaluation": true
+  }
+}

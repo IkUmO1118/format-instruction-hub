@@ -13,9 +13,14 @@
     "migration:generate": "npm run typeorm migration:generate -- -d src/config/database.config.ts",
     "migration:run": "npm run typeorm migration:run -- -d src/config/database.config.ts",
     "migration:revert": "npm run typeorm migration:revert -- -d src/config/database.config.ts",
+    "seed:saas": "APP_MODE=saas ts-node src/utils/seed-data.ts",
+    "seed:standalone": "APP_MODE=standalone ts-node src/utils/seed-data.ts",
     "test": "jest",
     "test:e2e": "jest --config jest.e2e.config.js",
-    "build:binary": "pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux"
+    "build:binary": "pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux",
+    "test:db": "ts-node src/utils/test-connection.ts",
+    "test:db:saas": "APP_MODE=saas ts-node src/utils/test-connection.ts",
+    "test:db:standalone": "APP_MODE=standalone ts-node src/utils/test-connection.ts"
   },
   "keywords": [],
   "author": "",
