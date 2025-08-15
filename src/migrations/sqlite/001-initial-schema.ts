@@ -55,10 +55,12 @@ export class InitialSchema1650000000001 implements MigrationInterface {
         "f1_score" real,
         "model_id" integer NOT NULL,
         "created_by" integer NOT NULL,
+        "benchmark_dataset_id" integer NOT NULL,
         "created_at" datetime NOT NULL DEFAULT (datetime('now')),
         "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "FK_prompts_model_id" FOREIGN KEY ("model_id") REFERENCES "llm_models" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
-        CONSTRAINT "FK_prompts_created_by" FOREIGN KEY ("created_by") REFERENCES "users" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION
+        CONSTRAINT "FK_prompts_created_by" FOREIGN KEY ("created_by") REFERENCES "users" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
+        CONSTRAINT "FK_prompts_benchmark_dataset_id" FOREIGN KEY ("benchmark_dataset_id") REFERENCES "benchmark_dataset" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION
       )
     `);
 
@@ -87,23 +89,6 @@ export class InitialSchema1650000000001 implements MigrationInterface {
         "created_at" datetime NOT NULL DEFAULT (datetime('now')),
         "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "FK_dataset_items_dataset_id" FOREIGN KEY ("dataset_id") REFERENCES "benchmark_dataset" ("id") ON DELETE CASCADE ON UPDATE NO ACTION
-      )
-    `);
-
-    // Create evaluations table
-    await queryRunner.query(`
-      CREATE TABLE "evaluations" (
-        "id" INTEGER PRIMARY KEY AUTOINCREMENT,
-        "prompt_id" integer NOT NULL,
-        "benchmark_dataset_id" integer NOT NULL,
-        "llm_model_id" integer NOT NULL,
-        "score" real,
-        "result_details" text,
-        "created_at" datetime NOT NULL DEFAULT (datetime('now')),
-        "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
-        CONSTRAINT "FK_evaluations_prompt_id" FOREIGN KEY ("prompt_id") REFERENCES "prompts" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
-        CONSTRAINT "FK_evaluations_benchmark_dataset_id" FOREIGN KEY ("benchmark_dataset_id") REFERENCES "benchmark_dataset" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION,
-        CONSTRAINT "FK_evaluations_llm_model_id" FOREIGN KEY ("llm_model_id") REFERENCES "llm_models" ("id") ON DELETE RESTRICT ON UPDATE NO ACTION
       )
     `);
 
@@ -138,18 +123,10 @@ export class InitialSchema1650000000001 implements MigrationInterface {
     await queryRunner.query(
       `CREATE INDEX "IDX_prompts_created_at" ON "prompts" ("created_at")`
     );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_evaluations_created_at" ON "evaluations" ("created_at")`
-    );
-    await queryRunner.query(
-      `CREATE INDEX "IDX_evaluations_score" ON "evaluations" ("score")`
-    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     // Drop indexes
-    await queryRunner.query(`DROP INDEX "IDX_evaluations_score"`);
-    await queryRunner.query(`DROP INDEX "IDX_evaluations_created_at"`);
     await queryRunner.query(`DROP INDEX "IDX_prompts_created_at"`);
     await queryRunner.query(`DROP INDEX "IDX_users_email"`);
 
@@ -157,10 +134,9 @@ export class InitialSchema1650000000001 implements MigrationInterface {
     // Foreign key constraints will be dropped automatically with the tables
     await queryRunner.query(`DROP TABLE "configs"`);
     await queryRunner.query(`DROP TABLE "exports"`);
-    await queryRunner.query(`DROP TABLE "evaluations"`);
     await queryRunner.query(`DROP TABLE "dataset_items"`);
-    await queryRunner.query(`DROP TABLE "benchmark_dataset"`);
     await queryRunner.query(`DROP TABLE "prompts"`);
+    await queryRunner.query(`DROP TABLE "benchmark_dataset"`);
     await queryRunner.query(`DROP TABLE "llm_models"`);
     await queryRunner.query(`DROP TABLE "users"`);
     await queryRunner.query(`DROP TABLE "organizations"`);

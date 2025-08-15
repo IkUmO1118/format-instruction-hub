@@ -11,7 +11,7 @@ import {
 import { User } from './User';
 import { Organization } from './Organization';
 import { DatasetItem } from './DatasetItem';
-import { Evaluation } from './Evaluation';
+import { Prompt } from './Prompt';
 
 @Entity('benchmark_dataset')
 export class BenchmarkDataset {
@@ -47,6 +47,6 @@ export class BenchmarkDataset {
   @OneToMany(() => DatasetItem, item => item.dataset, { cascade: true })
   datasetItems!: DatasetItem[];
 
-  @OneToMany(() => Evaluation, evaluation => evaluation.benchmarkDataset)
-  evaluations!: Evaluation[];
+  @OneToMany(() => Prompt, prompt => prompt.benchmarkDataset)
+  prompts!: Prompt[];
 }

@@ -5,12 +5,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  OneToMany,
   JoinColumn,
 } from 'typeorm';
 import { User } from './User';
 import { LlmModel } from './LlmModel';
-import { Evaluation } from './Evaluation';
+import { BenchmarkDataset } from './BenchmarkDataset';
 
 @Entity('prompts')
 export class Prompt {
@@ -46,6 +45,10 @@ export class Prompt {
   @JoinColumn({ name: 'created_by' })
   createdBy!: User;
 
-  @OneToMany(() => Evaluation, evaluation => evaluation.prompt)
-  evaluations!: Evaluation[];
+  @Column({ name: 'benchmark_dataset_id', nullable: false })
+  benchmarkDatasetId!: number;
+
+  @ManyToOne(() => BenchmarkDataset, dataset => dataset.prompts, { nullable: false })
+  @JoinColumn({ name: 'benchmark_dataset_id' })
+  benchmarkDataset!: BenchmarkDataset;
 }

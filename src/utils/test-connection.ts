@@ -4,7 +4,6 @@ import { DataSource } from 'typeorm';
 import { User } from '../entities/User';
 import { LlmModel } from '../entities/LlmModel';
 import { Prompt } from '../entities/Prompt';
-import { Evaluation } from '../entities/Evaluation';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
 import { Organization } from '../entities/Organization';
 import { DatasetItem } from '../entities/DatasetItem';
@@ -47,7 +46,6 @@ async function testConnection(mode: 'saas' | 'standalone') {
               User,
               LlmModel,
               Prompt,
-              Evaluation,
               BenchmarkDataset,
               Organization,
               DatasetItem,
@@ -64,7 +62,6 @@ async function testConnection(mode: 'saas' | 'standalone') {
               User,
               LlmModel,
               Prompt,
-              Evaluation,
               BenchmarkDataset,
               Organization,
               DatasetItem,
