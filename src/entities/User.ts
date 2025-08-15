@@ -15,7 +15,7 @@ import { BenchmarkDataset } from './BenchmarkDataset';
 import { Organization } from './Organization';
 
 @Entity('users')
-@Check(`"role" IN ('admin', 'general', 'corporate')`)
+@Check(`"role" IN ('admin', 'user')`)
 export class User {
   @PrimaryGeneratedColumn()
   'id': number;
@@ -27,7 +27,7 @@ export class User {
   'email': string;
 
   @Column({ type: 'varchar', length: 50, nullable: false })
-  'role': 'admin' | 'general' | 'corporate';
+  'role': 'admin' | 'user';
 
   @Column({ name: 'organization_id', nullable: true })
   'organizationId': number | null;
@@ -38,7 +38,9 @@ export class User {
   @UpdateDateColumn()
   'updated_at': Date;
 
-  @ManyToOne(() => Organization, organization => organization.users, { nullable: true })
+  @ManyToOne(() => Organization, (organization) => organization.users, {
+    nullable: true,
+  })
   @JoinColumn({ name: 'organization_id' })
   'organization': Organization | null;
 
