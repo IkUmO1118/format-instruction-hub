@@ -4,15 +4,13 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
-import { AppDataSource } from './config/database.config';
+import { AppDataSource, getDataSourceOptions } from './config/database.config';
 import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
 
-const dotenv = require('dotenv');
-// dotenv.config();
+import 'dotenv/config';
 
 const app = express();
-dotenv.config({ path: '.env' });
 
 app.use(helmet());
 app.use(cors());
@@ -41,7 +39,10 @@ async function bootstrap() {
     const dbSwitcher = new DatabaseSwitcher();
     await dbSwitcher.getConnection();
 
-    if (process.env.NODE_ENV === 'development') {
+    const dataSourceOptions = getDataSourceOptions();
+    
+    // Only run migrations in production or when synchronize is disabled
+    if (process.env.NODE_ENV !== 'development' || !dataSourceOptions.synchronize) {
       await AppDataSource.runMigrations();
     }
 

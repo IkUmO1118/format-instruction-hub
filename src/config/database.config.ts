@@ -2,7 +2,8 @@ import { DataSource, DataSourceOptions } from 'typeorm';
 import 'dotenv/config';
 
 export function getDataSourceOptions(): DataSourceOptions {
-  const mode = process.env.MODE || 'standalone';
+  const mode = process.env.APP_MODE || 'standalone';
+  const isDevelopment = process.env.NODE_ENV === 'development';
 
   if (mode === 'saas') {
     return {
@@ -11,21 +12,21 @@ export function getDataSourceOptions(): DataSourceOptions {
       port: parseInt(process.env.DB_PORT || '5432'),
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'password',
-      database: process.env.DB_DATABASE || 'database',
+      database: process.env.DB_NAME || 'database',
       entities: ['src/entities/**/*.ts'],
       migrations: ['src/migrations/postgres/**/*.ts'],
-      synchronize: false,
-      logging: false,
+      synchronize: isDevelopment,
+      logging: isDevelopment,
     };
   }
 
   return {
     type: 'sqlite',
-    database: process.env.DB_PATH || 'database.sqlite',
+    database: process.env.SQLITE_PATH || './data/prompts.db',
     entities: ['src/entities/**/*.ts'],
     migrations: ['src/migrations/sqlite/**/*.ts'],
-    synchronize: false,
-    logging: false,
+    synchronize: isDevelopment,
+    logging: isDevelopment,
   };
 }
 
