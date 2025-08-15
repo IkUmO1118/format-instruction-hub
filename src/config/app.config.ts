@@ -45,7 +45,7 @@ export class AppConfig {
       database: {
         type: mode === 'saas' ? 'postgres' : 'sqlite',
         database:
-          mode === 'saas' ? 'format_instruction_hub_db' : 'database.sqlite',
+          mode === 'saas' ? 'format_instruction_hub_db' : 'data/prompts.db',
       },
       api: {
         port: 3000,
