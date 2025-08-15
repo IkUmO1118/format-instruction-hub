@@ -1,4 +1,5 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
+import 'dotenv/config';
 
 export function getDataSourceOptions(): DataSourceOptions {
   const mode = process.env.MODE || 'standalone';
@@ -10,7 +11,7 @@ export function getDataSourceOptions(): DataSourceOptions {
       port: parseInt(process.env.DB_PORT || '5432'),
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'password',
-      database: process.env.DB_DATABASE || 'format_instruction_hub_db',
+      database: process.env.DB_DATABASE || 'database',
       entities: ['src/entities/**/*.ts'],
       migrations: ['src/migrations/postgres/**/*.ts'],
       synchronize: false,
