@@ -20,7 +20,10 @@
     "build:binary": "pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux",
     "test:db": "ts-node src/utils/test-connection.ts",
     "test:db:saas": "APP_MODE=saas ts-node src/utils/test-connection.ts",
-    "test:db:standalone": "APP_MODE=standalone ts-node src/utils/test-connection.ts"
+    "test:db:standalone": "APP_MODE=standalone ts-node src/utils/test-connection.ts",
+    "init:data": "ts-node src/scripts/init-data.ts",
+    "init:data:saas": "APP_MODE=saas ts-node src/scripts/init-data.ts",
+    "init:data:standalone": "APP_MODE=standalone ts-node src/scripts/init-data.ts"
   },
   "keywords": [],
   "author": "",
