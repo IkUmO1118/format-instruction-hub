@@ -40,9 +40,9 @@ async function testConnection(mode: 'saas' | 'standalone') {
             type: 'postgres' as const,
             host: process.env.DB_HOST || 'localhost',
             port: parseInt(process.env.DB_PORT || '5432'),
-            username: process.env.DB_USERNAME || 'postgres',
-            password: process.env.DB_PASSWORD || 'password',
-            database: process.env.DB_NAME || 'prompt_sharing',
+            username: process.env.DB_USERNAME || 'ikumo1118',
+            password: process.env.DB_PASSWORD || 'Ikumo_22818902!',
+            database: process.env.DB_NAME || 'format_instruction_hub_db',
             entities: [
               User,
               LlmModel,
@@ -121,7 +121,7 @@ async function testConnection(mode: 'saas' | 'standalone') {
     const testUser = userRepo.create({
       username: 'Test User',
       email: `test_${Date.now()}@example.com`,
-      role: 'general',
+      role: 'user',
     });
     await userRepo.save(testUser);
     console.log(
