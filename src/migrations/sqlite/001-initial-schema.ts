@@ -29,7 +29,7 @@ export class InitialSchema1650000000001 implements MigrationInterface {
         "created_at" datetime NOT NULL DEFAULT (datetime('now')),
         "updated_at" datetime NOT NULL DEFAULT (datetime('now')),
         CONSTRAINT "UQ_users_email" UNIQUE ("email"),
-        CONSTRAINT "CHK_users_role" CHECK ("role" IN ('admin', 'general', 'corporate')),
+        CONSTRAINT "CHK_users_role" CHECK ("role" IN ('admin', 'user')),
         CONSTRAINT "FK_users_organization_id" FOREIGN KEY ("organization_id") REFERENCES "organizations" ("id") ON DELETE SET NULL ON UPDATE NO ACTION
       )
     `);
@@ -132,10 +132,18 @@ export class InitialSchema1650000000001 implements MigrationInterface {
     `);
 
     // Create indexes for performance
-    await queryRunner.query(`CREATE INDEX "IDX_users_email" ON "users" ("email")`);
-    await queryRunner.query(`CREATE INDEX "IDX_prompts_created_at" ON "prompts" ("created_at")`);
-    await queryRunner.query(`CREATE INDEX "IDX_evaluations_created_at" ON "evaluations" ("created_at")`);
-    await queryRunner.query(`CREATE INDEX "IDX_evaluations_score" ON "evaluations" ("score")`);
+    await queryRunner.query(
+      `CREATE INDEX "IDX_users_email" ON "users" ("email")`
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_prompts_created_at" ON "prompts" ("created_at")`
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_evaluations_created_at" ON "evaluations" ("created_at")`
+    );
+    await queryRunner.query(
+      `CREATE INDEX "IDX_evaluations_score" ON "evaluations" ("score")`
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
