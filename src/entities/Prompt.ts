@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  BeforeInsert,
 } from 'typeorm';
 import { User } from './User';
 import { LlmModel } from './LlmModel';
@@ -25,6 +26,11 @@ export class Prompt {
   @Column({ type: 'real', nullable: true })
   f1_score!: number | null;
 
+  @BeforeInsert()
+  setRandomF1Score() {
+    this.f1_score = Math.round(Math.random() * 100) / 100;
+  }
+
   @Column({ name: 'model_id', nullable: false })
   modelId!: number;
 
@@ -37,18 +43,20 @@ export class Prompt {
   @UpdateDateColumn()
   updated_at!: Date;
 
-  @ManyToOne(() => LlmModel, model => model.prompts)
+  @ManyToOne(() => LlmModel, (model) => model.prompts)
   @JoinColumn({ name: 'model_id' })
   model!: LlmModel;
 
-  @ManyToOne(() => User, user => user.prompts)
+  @ManyToOne(() => User, (user) => user.prompts)
   @JoinColumn({ name: 'created_by' })
   createdBy!: User;
 
   @Column({ name: 'benchmark_dataset_id', nullable: false })
   benchmarkDatasetId!: number;
 
-  @ManyToOne(() => BenchmarkDataset, dataset => dataset.prompts, { nullable: false })
+  @ManyToOne(() => BenchmarkDataset, (dataset) => dataset.prompts, {
+    nullable: false,
+  })
   @JoinColumn({ name: 'benchmark_dataset_id' })
   benchmarkDataset!: BenchmarkDataset;
 }

@@ -7,6 +7,9 @@ import compression from 'compression';
 import { AppDataSource, getDataSourceOptions } from './config/database.config';
 import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
+import { PromptService } from './services/prompt.service';
+import { PromptController } from './controllers/prompt.controller';
+import { createPromptRoutes } from './routes/prompt.routes';
 
 import 'dotenv/config';
 
@@ -37,18 +40,40 @@ async function bootstrap() {
     console.log(`Starting in ${config.getMode()} mode`);
 
     const dbSwitcher = new DatabaseSwitcher();
-    await dbSwitcher.getConnection();
+    const dataSource = await dbSwitcher.getConnection();
 
     const dataSourceOptions = getDataSourceOptions();
-    
+
     // Only run migrations in production or when synchronize is disabled
-    if (process.env.NODE_ENV !== 'development' || !dataSourceOptions.synchronize) {
+    if (
+      process.env.NODE_ENV !== 'development' ||
+      !dataSourceOptions.synchronize
+    ) {
       await AppDataSource.runMigrations();
     }
+
+    // サービスの初期化
+    const promptService = new PromptService(dataSource);
+
+    // コントローラーの初期化
+    const promptController = new PromptController(promptService);
+
+    // ルート設定
+    app.use('/api', createPromptRoutes(promptController));
+
+    // ヘルスチェック
+    app.get('/health', (req, res) => {
+      res.json({
+        status: 'ok',
+        mode: config.getMode(),
+        timestamp: new Date().toISOString(),
+      });
+    });
 
     const port = config.getApiConfig().port;
     const server = app.listen(port, () => {
       console.log(`Server is running on port ${port}`);
+      console.log(`Mode: ${config.getMode()}`);
     });
 
     const gracefulShutdown = async () => {
