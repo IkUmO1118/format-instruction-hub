@@ -16,6 +16,7 @@
     "seed:saas": "APP_MODE=saas ts-node src/utils/seed-data.ts",
     "seed:standalone": "APP_MODE=standalone ts-node src/utils/seed-data.ts",
     "test": "jest",
+    "test:unit": "jest --testPathPatterns=unit",
     "test:e2e": "jest --config jest.e2e.config.js",
     "build:binary": "pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux",
     "test:db": "ts-node src/utils/test-connection.ts",
