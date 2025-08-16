@@ -352,6 +352,8 @@ describe('Prompt API E2E Tests', () => {
 
   describe('2. Filtering and Sorting Tests', () => {
     beforeEach(async () => {
+      await dataSource.synchronize(true); // DBを毎回リセット
+      await setupTestData();
       await seedPrompts(5);
     });
 
@@ -582,8 +584,10 @@ describe('Prompt API E2E Tests', () => {
 
   describe('4. Performance Tests', () => {
     beforeEach(async () => {
+      await dataSource.synchronize(true); // DBを毎回リセット
+      await setupTestData();
       await seedPrompts(1000);
-    });
+    }, 20000);
 
     it('should handle pagination with 1000 records efficiently', async () => {
       const startTime = Date.now();
