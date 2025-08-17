@@ -7,6 +7,7 @@ import { Export } from '../entities/Export';
 import { Organization } from '../entities/Organization';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
 import { Prompt } from '../entities/Prompt';
+import { Evaluation } from '../entities/Evaluation';
 
 async function insertUsers(dataSource: DataSource): Promise<User[]> {
   const userRepository = dataSource.getRepository(User);
@@ -306,7 +307,6 @@ async function insertPrompts(
       title: 'JSON Schema Validation Dataset(千と千尋の神隠し)',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      f1_score: 0.85,
       modelId: gpt4Model.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data1.id,
@@ -315,7 +315,6 @@ async function insertPrompts(
       title: 'Text Sentiment Analysis',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      f1_score: 0.92,
       modelId: claudeModel.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data2.id,
@@ -324,7 +323,6 @@ async function insertPrompts(
       title: 'Advanced Schema Validator',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      f1_score: null,
       modelId: gpt4Model.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data1.id,
@@ -338,6 +336,98 @@ async function insertPrompts(
     if (!existingPrompt) {
       const prompt = promptRepository.create(promptData);
       await promptRepository.save(prompt);
+    }
+  }
+}
+
+async function insertEvaluations(
+  dataSource: DataSource,
+  models: LlmModel[],
+  benchmarkDatasets: BenchmarkDataset[],
+  prompts: Prompt[]
+): Promise<void> {
+  const evaluationRepository = dataSource.getRepository(Evaluation);
+
+  const gpt4Model = models.find((model) => model.name === 'GPT');
+  const claudeModel = models.find((model) => model.name === 'Claude');
+  const geminiModel = models.find((model) => model.name === 'Gemini');
+
+  const dataset1 = benchmarkDatasets.find((dataset) =>
+    dataset.input_text.includes('千と千尋の神隠し')
+  );
+  const dataset2 = benchmarkDatasets.find((dataset) =>
+    dataset.input_text.includes('シン・ゴジラ')
+  );
+
+  const promptRepository = dataSource.getRepository(Prompt);
+  const allPrompts = await promptRepository.find();
+
+  if (
+    !gpt4Model ||
+    !claudeModel ||
+    !geminiModel ||
+    !dataset1 ||
+    !dataset2 ||
+    allPrompts.length === 0
+  )
+    return;
+
+  const evaluations = [
+    {
+      f1_score: 0.92,
+      is_latest: true,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: dataset1.id,
+      promptId: allPrompts[0].id,
+    },
+    {
+      f1_score: 0.88,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: dataset1.id,
+      promptId: allPrompts[0].id,
+    },
+    {
+      f1_score: 0.85,
+      is_latest: true,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: dataset2.id,
+      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+    },
+    {
+      f1_score: 0.9,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: dataset2.id,
+      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+    },
+    {
+      f1_score: 0.83,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: dataset1.id,
+      promptId: allPrompts[0].id,
+    },
+    {
+      f1_score: 0.86,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: dataset2.id,
+      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+    },
+  ];
+
+  for (const evaluationData of evaluations) {
+    const existingEvaluation = await evaluationRepository.findOne({
+      where: {
+        modelId: evaluationData.modelId,
+        benchmarkDatasetId: evaluationData.benchmarkDatasetId,
+        promptId: evaluationData.promptId,
+      },
+    });
+    if (!existingEvaluation) {
+      const evaluation = evaluationRepository.create(evaluationData);
+      await evaluationRepository.save(evaluation);
     }
   }
 }
@@ -373,6 +463,10 @@ export async function initData(): Promise<void> {
 
     await insertPrompts(dataSource, users, models, benchmarkDatasets);
     console.log('Prompts inserted');
+
+    const prompts = await dataSource.getRepository(Prompt).find();
+    await insertEvaluations(dataSource, models, benchmarkDatasets, prompts);
+    console.log('Evaluations inserted');
 
     console.log('All sample data has been inserted successfully');
   } catch (error) {
