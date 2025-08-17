@@ -1,12 +1,11 @@
-import { Repository } from 'typeorm';
-import { AppDataSource } from '../config/database.config';
+import { DataSource, Repository } from 'typeorm';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
 
 export class BenchmarkService {
-  private benchmarkRepository: Repository<BenchmarkDataset>;
+  private benchmarkRepo: Repository<BenchmarkDataset>;
 
-  constructor() {
-    this.benchmarkRepository = AppDataSource.getRepository(BenchmarkDataset);
+  constructor(dataSource: DataSource) {
+    this.benchmarkRepo = dataSource.getRepository(BenchmarkDataset);
   }
 
   async create(data: {
@@ -14,25 +13,44 @@ export class BenchmarkService {
     expected_schema: object;
     createdById: number;
     organizationId?: number;
-  }) {
-    const benchmark = this.benchmarkRepository.create({
-      input_text: data.input_text,
-      expected_schema: data.expected_schema,
-      createdById: data.createdById,
-      organizationId: data.organizationId || null,
-    });
+  }): Promise<BenchmarkDataset> {
+    try {
+      const benchmark = this.benchmarkRepo.create({
+        input_text: data.input_text,
+        expected_schema: data.expected_schema,
+        createdById: data.createdById,
+        organizationId: data.organizationId || null,
+      });
 
-    const savedBenchmark = await this.benchmarkRepository.save(benchmark);
-    return savedBenchmark.id;
+      return await this.benchmarkRepo.save(benchmark);
+    } catch (error) {
+      throw error;
+    }
   }
 
-  async findById(id: string) {
-    return await this.benchmarkRepository.findOne({
-      where: { id: parseInt(id) },
-    });
+  async delete(id: number): Promise<void> {
+    try {
+      await this.benchmarkRepo.delete(id);
+    } catch (error) {
+      throw error;
+    }
   }
 
-  async findAll() {
-    return await this.benchmarkRepository.find();
+  async findById(id: number): Promise<BenchmarkDataset | null> {
+    try {
+      return await this.benchmarkRepo.findOne({
+        where: { id },
+      });
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  async findAll(): Promise<BenchmarkDataset[]> {
+    try {
+      return await this.benchmarkRepo.find();
+    } catch (error) {
+      throw error;
+    }
   }
 }
