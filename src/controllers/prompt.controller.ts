@@ -5,7 +5,7 @@ export class PromptController {
   constructor(private promptService: PromptService) {}
 
   // POST /api/prompts
-  async create(req: Request, res: Response): Promise<void> {
+  async createPrompt(req: Request, res: Response): Promise<void> {
     try {
       const result = await this.promptService.create(req.body);
       res.json(result);
@@ -15,7 +15,7 @@ export class PromptController {
   }
 
   // GET /api/prompts/:id
-  async findOne(req: Request, res: Response): Promise<void> {
+  async getPrompt(req: Request, res: Response): Promise<void> {
     try {
       const id = Number(req.params.id);
       const result = await this.promptService.findById(id);
@@ -30,7 +30,7 @@ export class PromptController {
   }
 
   // PUT /api/prompts/:id
-  async update(req: Request, res: Response): Promise<void> {
+  async updatePrompt(req: Request, res: Response): Promise<void> {
     try {
       const id = Number(req.params.id);
       const result = await this.promptService.update(id, req.body);
@@ -41,7 +41,7 @@ export class PromptController {
   }
 
   // DELETE /api/prompts/:id
-  async delete(req: Request, res: Response): Promise<void> {
+  async deletePrompt(req: Request, res: Response): Promise<void> {
     try {
       const id = Number(req.params.id);
       await this.promptService.delete(id);
@@ -52,14 +52,14 @@ export class PromptController {
   }
 
   // GET /api/prompts
-  async findAll(req: Request, res: Response): Promise<void> {
+  async getAllPrompts(req: Request, res: Response): Promise<void> {
     try {
       const options = {
         page: Number(req.query.page) || 1,
         limit: Number(req.query.limit) || 20,
         modelId: req.query.modelId ? Number(req.query.modelId) : undefined,
         sort_by: req.query.sort_by as 'created_at' | 'f1_score',
-        order: (req.query.order as 'ASC' | 'DESC') || 'DESC'
+        order: (req.query.order as 'ASC' | 'DESC') || 'DESC',
       };
       const result = await this.promptService.findAll(options);
       res.json(result);
