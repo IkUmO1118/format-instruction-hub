@@ -14,7 +14,7 @@ import 'dotenv/config';
 import { promptRoutes } from './routes/prompt.routes';
 import { BenchmarkService } from './services/benchmark.service';
 import { BenchmarkController } from './controllers/benchmark.controller';
-import { benchMarkRoutes } from './routes/benchmark.route';
+import { benchmarkRoutes } from './routes/benchmark.route';
 
 const app = express();
 
@@ -65,7 +65,7 @@ async function bootstrap() {
 
     // ルート設定
     app.use('/api', promptRoutes(promptController));
-    app.use('/api', benchMarkRoutes(benchmarkController));
+    app.use('/api', benchmarkRoutes(benchmarkController));
 
     // ヘルスチェック
     app.get('/health', (req, res) => {

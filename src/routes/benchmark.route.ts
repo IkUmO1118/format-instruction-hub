@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { BenchmarkController } from '../controllers/benchmark.controller';
 
-export function benchMarkRoutes(controller: BenchmarkController): Router {
+export function benchmarkRoutes(controller: BenchmarkController): Router {
   const router = Router();
 
   router.post('/benchmarks', (req, res) =>
