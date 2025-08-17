@@ -159,8 +159,8 @@ echo
 echo "=== COMBINED FILTER + SORT + PAGINATION TESTS ==="
 
 # Combined test: Filter by model + sort by f1_score + pagination
-echo "17. Combined test: Filter by GPT model + Sort by f1_score DESC + Pagination"
-curl -s -X GET "$API_URL/prompts?modelId=1&sort_by=f1_score&order=DESC&page=1&limit=5" | format_json
+echo "17. Combined test: Filter by Claude model + Sort by f1_score DESC + Pagination"
+curl -s -X GET "$API_URL/prompts?modelId=2&sort_by=f1_score&order=DESC&page=1&limit=5" | format_json
 echo
 
 # Combined test: Sort by created_at + pagination
