@@ -11,19 +11,18 @@ import {
 } from 'typeorm';
 import { User } from './User';
 import { Organization } from './Organization';
-import { DatasetItem } from './DatasetItem';
 import { Prompt } from './Prompt';
 
-@Entity('benchmark_dataset')
+@Entity('benchmark_datasets')
 export class BenchmarkDataset {
   @PrimaryGeneratedColumn()
   id!: number;
 
-  @Column({ type: 'varchar', length: 255, nullable: false })
-  name!: string;
+  @Column({ type: 'text', nullable: false })
+  input_text!: string;
 
-  @Column({ type: 'text', nullable: true })
-  description!: string | null;
+  @Column({ type: 'text', nullable: false })
+  expected_schema!: object;
 
   @Column({ name: 'created_by', nullable: false })
   createdById!: number;
@@ -49,8 +48,6 @@ export class BenchmarkDataset {
   @JoinColumn({ name: 'organization_id' })
   organization!: Organization | null;
 
-  @OneToOne(() => DatasetItem, (item) => item.dataset, { cascade: true })
-  datasetItem!: DatasetItem;
 
   @OneToMany(() => Prompt, (prompt) => prompt.benchmarkDataset)
   prompts!: Prompt[];
