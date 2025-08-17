@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { PromptController } from '../controllers/prompt.controller';
 
-export function createPromptRoutes(controller: PromptController): Router {
+export function promptRoutes(controller: PromptController): Router {
   const router = Router();
 
   router.post('/prompts', (req, res) => controller.createPrompt(req, res));

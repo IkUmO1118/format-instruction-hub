@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  OneToOne,
   JoinColumn,
   OneToMany,
 } from 'typeorm';
@@ -47,7 +46,6 @@ export class BenchmarkDataset {
   )
   @JoinColumn({ name: 'organization_id' })
   organization!: Organization | null;
-
 
   @OneToMany(() => Prompt, (prompt) => prompt.benchmarkDataset)
   prompts!: Prompt[];
