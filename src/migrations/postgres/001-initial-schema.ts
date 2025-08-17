@@ -25,7 +25,7 @@ export class InitialSchema1650000000001 implements MigrationInterface {
         "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         CONSTRAINT "UQ_97672ac88f789774dd47f7c8be3" UNIQUE ("email"),
-        CONSTRAINT "CHK_users_role" CHECK ("role" IN ('admin', 'general', 'corporate')),
+        CONSTRAINT "CHK_users_role" CHECK ("role" IN ('admin', 'user')),
         CONSTRAINT "PK_a3ffb1c0c8416b9fc6f907b7433" PRIMARY KEY ("id")
       )
     `);
@@ -46,10 +46,11 @@ export class InitialSchema1650000000001 implements MigrationInterface {
       CREATE TABLE "prompts" (
         "id" SERIAL NOT NULL,
         "title" character varying(255) NOT NULL,
-        "content" text NOT NULL,
+        "format_instruction" text NOT NULL,
         "f1_score" real,
         "model_id" integer NOT NULL,
         "created_by" integer NOT NULL,
+        "benchmark_dataset_id" integer NOT NULL,
         "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         CONSTRAINT "PK_prompts_id" PRIMARY KEY ("id")
@@ -57,41 +58,15 @@ export class InitialSchema1650000000001 implements MigrationInterface {
     `);
 
     await queryRunner.query(`
-      CREATE TABLE "benchmark_dataset" (
+      CREATE TABLE "benchmark_datasets" (
         "id" SERIAL NOT NULL,
-        "name" character varying(255) NOT NULL,
-        "description" text,
+        "input_text" text NOT NULL,
+        "expected_schema" jsonb NOT NULL,
         "created_by" integer NOT NULL,
         "organization_id" integer,
         "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
         CONSTRAINT "PK_benchmark_dataset_id" PRIMARY KEY ("id")
-      )
-    `);
-
-    await queryRunner.query(`
-      CREATE TABLE "dataset_items" (
-        "id" SERIAL NOT NULL,
-        "dataset_id" integer NOT NULL,
-        "input_text" text NOT NULL,
-        "expected_schema" jsonb NOT NULL,
-        "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-        CONSTRAINT "PK_dataset_items_id" PRIMARY KEY ("id")
-      )
-    `);
-
-    await queryRunner.query(`
-      CREATE TABLE "evaluations" (
-        "id" SERIAL NOT NULL,
-        "prompt_id" integer NOT NULL,
-        "benchmark_dataset_id" integer NOT NULL,
-        "llm_model_id" integer NOT NULL,
-        "score" real,
-        "result_details" jsonb,
-        "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-        "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
-        CONSTRAINT "PK_evaluations_id" PRIMARY KEY ("id")
       )
     `);
 
@@ -135,33 +110,18 @@ export class InitialSchema1650000000001 implements MigrationInterface {
     `);
 
     await queryRunner.query(`
-      ALTER TABLE "benchmark_dataset" ADD CONSTRAINT "FK_benchmark_dataset_created_by" 
+      ALTER TABLE "prompts" ADD CONSTRAINT "FK_prompts_benchmark_dataset_id" 
+      FOREIGN KEY ("benchmark_dataset_id") REFERENCES "benchmark_datasets"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
+    `);
+
+    await queryRunner.query(`
+      ALTER TABLE "benchmark_datasets" ADD CONSTRAINT "FK_benchmark_datasets_created_by" 
       FOREIGN KEY ("created_by") REFERENCES "users"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
     `);
 
     await queryRunner.query(`
-      ALTER TABLE "benchmark_dataset" ADD CONSTRAINT "FK_benchmark_dataset_organization_id" 
+      ALTER TABLE "benchmark_datasets" ADD CONSTRAINT "FK_benchmark_datasets_organization_id" 
       FOREIGN KEY ("organization_id") REFERENCES "organizations"("id") ON DELETE SET NULL ON UPDATE NO ACTION
-    `);
-
-    await queryRunner.query(`
-      ALTER TABLE "dataset_items" ADD CONSTRAINT "FK_dataset_items_dataset_id" 
-      FOREIGN KEY ("dataset_id") REFERENCES "benchmark_dataset"("id") ON DELETE CASCADE ON UPDATE NO ACTION
-    `);
-
-    await queryRunner.query(`
-      ALTER TABLE "evaluations" ADD CONSTRAINT "FK_evaluations_prompt_id" 
-      FOREIGN KEY ("prompt_id") REFERENCES "prompts"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
-    `);
-
-    await queryRunner.query(`
-      ALTER TABLE "evaluations" ADD CONSTRAINT "FK_evaluations_benchmark_dataset_id" 
-      FOREIGN KEY ("benchmark_dataset_id") REFERENCES "benchmark_dataset"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
-    `);
-
-    await queryRunner.query(`
-      ALTER TABLE "evaluations" ADD CONSTRAINT "FK_evaluations_llm_model_id" 
-      FOREIGN KEY ("llm_model_id") REFERENCES "llm_models"("id") ON DELETE RESTRICT ON UPDATE NO ACTION
     `);
 
     await queryRunner.query(`
@@ -171,22 +131,31 @@ export class InitialSchema1650000000001 implements MigrationInterface {
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(`ALTER TABLE "exports" DROP CONSTRAINT "FK_exports_created_by"`);
-    await queryRunner.query(`ALTER TABLE "evaluations" DROP CONSTRAINT "FK_evaluations_llm_model_id"`);
-    await queryRunner.query(`ALTER TABLE "evaluations" DROP CONSTRAINT "FK_evaluations_benchmark_dataset_id"`);
-    await queryRunner.query(`ALTER TABLE "evaluations" DROP CONSTRAINT "FK_evaluations_prompt_id"`);
-    await queryRunner.query(`ALTER TABLE "dataset_items" DROP CONSTRAINT "FK_dataset_items_dataset_id"`);
-    await queryRunner.query(`ALTER TABLE "benchmark_dataset" DROP CONSTRAINT "FK_benchmark_dataset_organization_id"`);
-    await queryRunner.query(`ALTER TABLE "benchmark_dataset" DROP CONSTRAINT "FK_benchmark_dataset_created_by"`);
-    await queryRunner.query(`ALTER TABLE "prompts" DROP CONSTRAINT "FK_prompts_created_by"`);
-    await queryRunner.query(`ALTER TABLE "prompts" DROP CONSTRAINT "FK_prompts_model_id"`);
-    await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT "FK_users_organization_id"`);
+    await queryRunner.query(
+      `ALTER TABLE "exports" DROP CONSTRAINT "FK_exports_created_by"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "benchmark_datasets" DROP CONSTRAINT "FK_benchmark_datasets_organization_id"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "benchmark_datasets" DROP CONSTRAINT "FK_benchmark_datasets_created_by"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "prompts" DROP CONSTRAINT "FK_prompts_benchmark_dataset_id"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "prompts" DROP CONSTRAINT "FK_prompts_created_by"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "prompts" DROP CONSTRAINT "FK_prompts_model_id"`
+    );
+    await queryRunner.query(
+      `ALTER TABLE "users" DROP CONSTRAINT "FK_users_organization_id"`
+    );
 
     await queryRunner.query(`DROP TABLE "configs"`);
     await queryRunner.query(`DROP TABLE "exports"`);
-    await queryRunner.query(`DROP TABLE "evaluations"`);
-    await queryRunner.query(`DROP TABLE "dataset_items"`);
-    await queryRunner.query(`DROP TABLE "benchmark_dataset"`);
+    await queryRunner.query(`DROP TABLE "benchmark_datasets"`);
     await queryRunner.query(`DROP TABLE "prompts"`);
     await queryRunner.query(`DROP TABLE "llm_models"`);
     await queryRunner.query(`DROP TABLE "users"`);

@@ -6,7 +6,6 @@ import { Config } from '../entities/Config';
 import { Export } from '../entities/Export';
 import { Organization } from '../entities/Organization';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
-import { DatasetItem } from '../entities/DatasetItem';
 import { Prompt } from '../entities/Prompt';
 
 async function insertUsers(dataSource: DataSource): Promise<User[]> {
@@ -205,54 +204,6 @@ async function insertBenchmarkDatasets(
 
   const datasets = [
     {
-      name: 'JSON Schema Validation Dataset(千と千尋の神隠し)',
-      description: 'Dataset for testing JSON schema validation prompts',
-      createdById: adminUser.id,
-      organizationId: sampleOrg.id,
-    },
-    {
-      name: 'Text Classification Dataset',
-      description: 'Dataset for text classification tasks',
-      createdById: testUser.id,
-      organizationId: null,
-    },
-  ];
-
-  const insertedDatasets: BenchmarkDataset[] = [];
-
-  for (const datasetData of datasets) {
-    let existingDataset = await datasetRepository.findOne({
-      where: { name: datasetData.name },
-    });
-    if (!existingDataset) {
-      const dataset = datasetRepository.create(datasetData);
-      existingDataset = await datasetRepository.save(dataset);
-    }
-    insertedDatasets.push(existingDataset);
-  }
-
-  return insertedDatasets;
-}
-
-async function insertDatasetItems(
-  dataSource: DataSource,
-  benchmarkDatasets: BenchmarkDataset[]
-): Promise<void> {
-  const datasetItemRepository = dataSource.getRepository(DatasetItem);
-
-  const benchmark_data1 = benchmarkDatasets.find(
-    (dataset) =>
-      dataset.name === 'JSON Schema Validation Dataset(千と千尋の神隠し)'
-  );
-  const benchmark_data2 = benchmarkDatasets.find(
-    (dataset) => dataset.name === 'Text Classification Dataset'
-  );
-
-  const datasetItems = [];
-
-  if (benchmark_data1) {
-    datasetItems.push({
-      datasetId: benchmark_data1.id,
       input_text:
         '以下の映画情報を整理し、指定されたJSONスキーマで出力してください。映画: 「千と千尋の神隠し」は2001年に公開された宮崎駿監督のアニメーション映画です。 主人公は荻野千尋。 声優は柊瑠美。 興行収入は約316億円で、日本映画史上1位の記録を持ちます。${formatInstruction}',
       expected_schema: {
@@ -274,12 +225,10 @@ async function insertDatasetItems(
         production_company: 'string',
         runtime: 'number',
       },
-    });
-  }
-
-  if (benchmark_data2) {
-    datasetItems.push({
-      datasetId: benchmark_data2.id,
+      createdById: adminUser.id,
+      organizationId: sampleOrg.id,
+    },
+    {
       input_text:
         '以下の映画情報を整理し、指定されたJSONスキーマで出力してください。映画: 「シン・ゴジラ」は2016年に公開された庵野秀明総監督の特撮映画です。 主人公は矢口蘭堂。 声優ではなく俳優は長谷川博己。 興行収入は約82.5億円で、邦画実写としては高水準の成績です。${formatInstruction}',
       expected_schema: {
@@ -301,21 +250,28 @@ async function insertDatasetItems(
         production_company: 'string',
         runtime: 'number',
       },
-    });
-  }
+      createdById: testUser.id,
+      organizationId: null,
+    },
+  ];
 
-  for (const itemData of datasetItems) {
-    const existingItem = await datasetItemRepository.findOne({
+  const insertedDatasets: BenchmarkDataset[] = [];
+
+  for (const datasetData of datasets) {
+    let existingDataset = await datasetRepository.findOne({
       where: {
-        datasetId: itemData.datasetId,
-        input_text: itemData.input_text,
+        input_text: datasetData.input_text,
+        createdById: datasetData.createdById,
       },
     });
-    if (!existingItem) {
-      const datasetItem = datasetItemRepository.create(itemData);
-      await datasetItemRepository.save(datasetItem);
+    if (!existingDataset) {
+      const dataset = datasetRepository.create(datasetData);
+      existingDataset = await datasetRepository.save(dataset);
     }
+    insertedDatasets.push(existingDataset);
   }
+
+  return insertedDatasets;
 }
 
 async function insertPrompts(
@@ -329,12 +285,11 @@ async function insertPrompts(
   const adminUser = users.find((user) => user.role === 'admin');
   const gpt4Model = models.find((model) => model.name === 'GPT');
   const claudeModel = models.find((model) => model.name === 'Claude');
-  const benchmark_data1 = benchmarkDatasets.find(
-    (dataset) =>
-      dataset.name === 'JSON Schema Validation Dataset(千と千尋の神隠し)'
+  const benchmark_data1 = benchmarkDatasets.find((dataset) =>
+    dataset.input_text.includes('千と千尋の神隠し')
   );
-  const benchmark_data2 = benchmarkDatasets.find(
-    (dataset) => dataset.name === 'Text Classification Dataset'
+  const benchmark_data2 = benchmarkDatasets.find((dataset) =>
+    dataset.input_text.includes('シン・ゴジラ')
   );
 
   if (
@@ -415,9 +370,6 @@ export async function initData(): Promise<void> {
       organizations
     );
     console.log('Benchmark datasets inserted');
-
-    await insertDatasetItems(dataSource, benchmarkDatasets);
-    console.log('Dataset items inserted');
 
     await insertPrompts(dataSource, users, models, benchmarkDatasets);
     console.log('Prompts inserted');
