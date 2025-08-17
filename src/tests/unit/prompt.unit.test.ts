@@ -53,7 +53,7 @@ describe('PromptService', () => {
     it('should create a prompt successfully', async () => {
       const promptData = {
         title: 'Test Prompt',
-        content: 'Test content',
+        formatInstruction: 'Test content',
         modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
@@ -80,7 +80,7 @@ describe('PromptService', () => {
     it('should throw error for invalid LLM model ID', async () => {
       const promptData = {
         title: 'Test Prompt',
-        content: 'Test content',
+        formatInstruction: 'Test content',
         modelId: 999,
         createdById: 1,
         benchmarkDatasetId: 1,
@@ -101,7 +101,7 @@ describe('PromptService', () => {
         benchmarkDatasetId: 1,
       } as any;
 
-      const validationError = new Error('content is required');
+      const validationError = new Error('formatInstruction is required');
       mockPromptRepo.create.mockReturnValue(incompleteData as Prompt);
       mockPromptRepo.save.mockRejectedValue(validationError);
 
@@ -116,7 +116,7 @@ describe('PromptService', () => {
       {
         id: 1,
         title: 'Prompt 1',
-        content: 'Content 1',
+        formatInstruction: 'Content 1',
         f1_score: 0.85,
         modelId: 1,
         createdById: 1,
@@ -127,7 +127,7 @@ describe('PromptService', () => {
       {
         id: 2,
         title: 'Prompt 2',
-        content: 'Content 2',
+        formatInstruction: 'Content 2',
         f1_score: 0.92,
         modelId: 2,
         createdById: 1,
@@ -221,7 +221,7 @@ describe('PromptService', () => {
       const mockUpdatedPrompt = {
         id: 1,
         title: 'Updated Title',
-        content: 'Original content',
+        formatInstruction: 'Original content',
         f1_score: 0.85,
         modelId: 1,
         createdById: 1,
@@ -248,7 +248,7 @@ describe('PromptService', () => {
       const mockUpdatedPrompt = {
         id: 1,
         title: 'Test Prompt',
-        content: 'Test content',
+        formatInstruction: 'Test content',
         f1_score: 0.85,
         modelId: 2,
         createdById: 1,
@@ -308,7 +308,7 @@ describe('PromptService', () => {
       const mockPrompt = {
         id: 1,
         title: 'Test Prompt',
-        content: 'Test content',
+        formatInstruction: 'Test content',
         f1_score: 0.85,
         modelId: 1,
         createdById: 1,

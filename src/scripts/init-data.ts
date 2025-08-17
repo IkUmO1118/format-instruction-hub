@@ -349,7 +349,7 @@ async function insertPrompts(
   const prompts = [
     {
       title: 'JSON Schema Validation Dataset(千と千尋の神隠し)',
-      content:
+      formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
       f1_score: 0.85,
       modelId: gpt4Model.id,
@@ -358,7 +358,7 @@ async function insertPrompts(
     },
     {
       title: 'Text Sentiment Analysis',
-      content:
+      formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
       f1_score: 0.92,
       modelId: claudeModel.id,
@@ -367,7 +367,7 @@ async function insertPrompts(
     },
     {
       title: 'Advanced Schema Validator',
-      content:
+      formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
       f1_score: null,
       modelId: gpt4Model.id,

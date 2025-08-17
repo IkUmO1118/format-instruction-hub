@@ -57,7 +57,7 @@ CREATE_RESPONSE=$(curl -s -X POST $API_URL/prompts \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Test API Prompt",
-    "content": "# 出力形式\n以下のJSONスキーマで出力してください。\n{\n  \"title\": \"string\",\n  \"director\": \"string\",\n  \"year\": \"number\"\n}",
+    "formatInstruction": "# 出力形式\n以下のJSONスキーマで出力してください。\n{\n  \"title\": \"string\",\n  \"director\": \"string\",\n  \"year\": \"number\"\n}",
     "modelId": 3,
     "createdById": 7,
     "benchmarkDatasetId": 1

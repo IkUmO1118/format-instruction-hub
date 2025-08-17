@@ -154,7 +154,7 @@ describe('Prompt API E2E Tests', () => {
   async function createTestPrompt(overrides: Partial<any> = {}) {
     const defaultData = {
       title: 'Test Prompt',
-      content: 'This is a test prompt content',
+      formatInstruction: 'This is a test prompt content',
       modelId: testModel.id,
       createdById: testUser.id,
       benchmarkDatasetId: testDataset.id,
@@ -170,7 +170,7 @@ describe('Prompt API E2E Tests', () => {
     for (let i = 1; i <= count; i++) {
       const prompt = promptRepo.create({
         title: `Prompt ${i}`,
-        content: `Content for prompt ${i}`,
+        formatInstruction: `Content for prompt ${i}`,
         modelId: testModel.id,
         createdById: testUser.id,
         benchmarkDatasetId: testDataset.id,
@@ -199,7 +199,7 @@ describe('Prompt API E2E Tests', () => {
         expect(response.body).toMatchObject({
           id: expect.any(Number),
           title: promptData.title,
-          content: promptData.content,
+          formatInstruction: promptData.formatInstruction,
           modelId: promptData.modelId,
           createdById: promptData.createdById,
           benchmarkDatasetId: promptData.benchmarkDatasetId,
@@ -247,7 +247,7 @@ describe('Prompt API E2E Tests', () => {
         expect(response.body).toMatchObject({
           id: promptId,
           title: promptData.title,
-          content: promptData.content,
+          formatInstruction: promptData.formatInstruction,
           modelId: promptData.modelId,
           createdById: promptData.createdById,
           benchmarkDatasetId: promptData.benchmarkDatasetId,
@@ -282,7 +282,7 @@ describe('Prompt API E2E Tests', () => {
         const promptId = createResponse.body.id;
         const updateData = {
           title: 'Updated Title',
-          content: 'Updated content',
+          formatInstruction: 'Updated content',
         };
 
         const response = await request(app)
@@ -293,7 +293,7 @@ describe('Prompt API E2E Tests', () => {
         expect(response.body).toMatchObject({
           id: promptId,
           title: updateData.title,
-          content: updateData.content,
+          formatInstruction: updateData.formatInstruction,
           modelId: promptData.modelId,
         });
       });
@@ -532,7 +532,7 @@ describe('Prompt API E2E Tests', () => {
         await request(app)
           .post('/api/prompts')
           .set('Content-Type', 'application/json')
-          .send('{"title": "Test", "content":}')
+          .send('{"title": "Test", "formatInstruction":}')
           .expect(400);
       });
 

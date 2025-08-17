@@ -10,7 +10,7 @@ export class PromptService {
 
   async create(data: {
     title: string;
-    content: string;
+    formatInstruction: string;
     modelId: number;
     createdById: number;
     benchmarkDatasetId: number;
@@ -18,7 +18,7 @@ export class PromptService {
     try {
       const prompt = this.promptRepo.create({
         title: data.title,
-        content: data.content,
+        formatInstruction: data.formatInstruction,
         modelId: data.modelId,
         createdById: data.createdById,
         benchmarkDatasetId: data.benchmarkDatasetId,
