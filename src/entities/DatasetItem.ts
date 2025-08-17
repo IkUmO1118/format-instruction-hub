@@ -4,7 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToOne,
+  OneToOne,
   JoinColumn,
 } from 'typeorm';
 import { BenchmarkDataset } from './BenchmarkDataset';
@@ -29,7 +29,7 @@ export class DatasetItem {
   @UpdateDateColumn()
   updated_at!: Date;
 
-  @ManyToOne(() => BenchmarkDataset, dataset => dataset.datasetItems, { onDelete: 'CASCADE' })
+  @OneToOne(() => BenchmarkDataset, dataset => dataset.datasetItem, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'dataset_id' })
   dataset!: BenchmarkDataset;
 }

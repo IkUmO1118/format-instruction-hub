@@ -5,8 +5,9 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
-  OneToMany,
+  OneToOne,
   JoinColumn,
+  OneToMany,
 } from 'typeorm';
 import { User } from './User';
 import { Organization } from './Organization';
@@ -36,17 +37,21 @@ export class BenchmarkDataset {
   @UpdateDateColumn()
   updated_at!: Date;
 
-  @ManyToOne(() => User, user => user.benchmarkDatasets)
+  @ManyToOne(() => User, (user) => user.benchmarkDatasets)
   @JoinColumn({ name: 'created_by' })
   createdBy!: User;
 
-  @ManyToOne(() => Organization, organization => organization.benchmarkDatasets, { nullable: true })
+  @ManyToOne(
+    () => Organization,
+    (organization) => organization.benchmarkDatasets,
+    { nullable: true }
+  )
   @JoinColumn({ name: 'organization_id' })
   organization!: Organization | null;
 
-  @OneToMany(() => DatasetItem, item => item.dataset, { cascade: true })
-  datasetItems!: DatasetItem[];
+  @OneToOne(() => DatasetItem, (item) => item.dataset, { cascade: true })
+  datasetItem!: DatasetItem;
 
-  @OneToMany(() => Prompt, prompt => prompt.benchmarkDataset)
+  @OneToMany(() => Prompt, (prompt) => prompt.benchmarkDataset)
   prompts!: Prompt[];
 }
