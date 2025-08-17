@@ -64,7 +64,7 @@ export class PromptService {
   async findAll(options: {
     page?: number;
     limit?: number;
-    modelId?: number;
+    modelId: number;
     sort_by?: 'created_at' | 'f1_score';
     order?: 'ASC' | 'DESC';
   }): Promise<{ items: Prompt[]; total: number; page: number; limit: number }> {
@@ -79,19 +79,36 @@ export class PromptService {
         .createQueryBuilder('prompt')
         .leftJoinAndSelect('prompt.model', 'model')
         .leftJoinAndSelect('prompt.createdBy', 'createdBy')
-        .leftJoinAndSelect('prompt.benchmarkDataset', 'benchmarkDataset');
+        .leftJoinAndSelect('prompt.benchmarkDataset', 'benchmarkDataset')
+        .innerJoinAndSelect(
+          'prompt.evaluations',
+          'eval',
+          'eval.is_latest = :isLatest AND eval.modelId = :modelId',
+          { isLatest: true, modelId: options.modelId }
+        );
 
-      if (options.modelId) {
-        queryBuilder.where('prompt.modelId = :modelId', {
-          modelId: options.modelId,
-        });
+      // ソート設定
+      if (sortBy === 'f1_score') {
+        // NULL値を最後に配置
+        queryBuilder.orderBy('eval.f1_score', order, 'NULLS LAST');
+      } else {
+        queryBuilder.orderBy('prompt.created_at', order);
       }
 
-      queryBuilder.orderBy(`prompt.${sortBy}`, order).skip(skip).take(limit);
+      queryBuilder.skip(skip).take(limit);
 
       const [items, total] = await queryBuilder.getManyAndCount();
 
-      return { items, total, page, limit };
+      // 結果を処理してF1スコアを設定
+      const processedItems = items.map((prompt) => {
+        if (prompt.evaluations && prompt.evaluations.length > 0) {
+          prompt.latest_f1_score = prompt.evaluations[0].f1_score;
+          prompt.latest_evaluation = prompt.evaluations[0];
+        }
+        return prompt;
+      });
+
+      return { items: processedItems, total, page, limit };
     } catch (error) {
       throw error;
     }
