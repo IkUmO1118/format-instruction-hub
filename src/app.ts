@@ -9,9 +9,12 @@ import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
 import { PromptService } from './services/prompt.service';
 import { PromptController } from './controllers/prompt.controller';
-import { createPromptRoutes } from './routes/prompt.routes';
 
 import 'dotenv/config';
+import { promptRoutes } from './routes/prompt.routes';
+import { BenchmarkService } from './services/benchmark.service';
+import { BenchmarkController } from './controllers/benchmark.controller';
+import { benchMarkRoutes } from './routes/benchmark.route';
 
 const app = express();
 
@@ -54,12 +57,15 @@ async function bootstrap() {
 
     // サービスの初期化
     const promptService = new PromptService(dataSource);
+    const benchmarkService = new BenchmarkService(dataSource);
 
     // コントローラーの初期化
     const promptController = new PromptController(promptService);
+    const benchmarkController = new BenchmarkController(benchmarkService);
 
     // ルート設定
-    app.use('/api', createPromptRoutes(promptController));
+    app.use('/api', promptRoutes(promptController));
+    app.use('/api', benchMarkRoutes(benchmarkController));
 
     // ヘルスチェック
     app.get('/health', (req, res) => {
