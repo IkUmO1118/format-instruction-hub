@@ -10,5 +10,8 @@ export function evaluationRoutes(controller: EvaluationController): Router {
   router.post('/evaluations', (req, res) =>
     controller.createEvaluation(req, res)
   );
+  router.delete('/evaluations/:id', (req, res) =>
+    controller.deleteEvaluation(req, res)
+  );
   return router;
 }

@@ -26,4 +26,15 @@ export class EvaluationController {
       res.status(500).json({ error: 'Internal server error' });
     }
   }
+
+  // DELETE /api/evaluations/:id
+  async deleteEvaluation(req: Request, res: Response): Promise<void> {
+    try {
+      const id = parseInt(req.params.id);
+      await this.evaluationService.delete(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
 }

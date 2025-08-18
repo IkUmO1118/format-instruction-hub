@@ -15,6 +15,9 @@ import { promptRoutes } from './routes/prompt.routes';
 import { BenchmarkService } from './services/benchmark.service';
 import { BenchmarkController } from './controllers/benchmark.controller';
 import { benchmarkRoutes } from './routes/benchmark.route';
+import { EvaluationService } from './services/evaluation.service';
+import { EvaluationController } from './controllers/evaluation.controller';
+import { evaluationRoutes } from './routes/evaluation.route';
 
 const app = express();
 
@@ -58,14 +61,17 @@ async function bootstrap() {
     // サービスの初期化
     const promptService = new PromptService(dataSource);
     const benchmarkService = new BenchmarkService(dataSource);
+    const evaluationService = new EvaluationService(dataSource);
 
     // コントローラーの初期化
     const promptController = new PromptController(promptService);
     const benchmarkController = new BenchmarkController(benchmarkService);
+    const evaluationController = new EvaluationController(evaluationService);
 
     // ルート設定
     app.use('/api', promptRoutes(promptController));
     app.use('/api', benchmarkRoutes(benchmarkController));
+    app.use('/api', evaluationRoutes(evaluationController));
 
     // ヘルスチェック
     app.get('/health', (req, res) => {

@@ -67,6 +67,14 @@ export class EvaluationService {
     }
   }
 
+  async delete(id: number): Promise<void> {
+    try {
+      await this.evaluationRepo.delete(id);
+    } catch (error) {
+      throw error;
+    }
+  }
+
   private generateMockScore(): number {
     // ランダムな数値を生成
     return Math.round(Math.random() * 100) / 100;
