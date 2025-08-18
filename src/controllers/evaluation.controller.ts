@@ -4,43 +4,27 @@ import { EvaluationService } from '../services/evaluation.service';
 export class EvaluationController {
   constructor(private evaluationService: EvaluationService) {}
 
+  async getAllEvaluations(req: Request, res: Response): Promise<void> {
+    try {
+      const evaluations = await this.evaluationService.findAll();
+      res.json(evaluations);
+    } catch (error) {
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
   // POST /api/evaluations
   async createEvaluation(req: Request, res: Response): Promise<void> {
     try {
-      const { promptId, modelId } = req.body;
-      const result = await this.evaluationService.evaluatePrompt(
+      const { promptId, modelId, benchmarkId } = req.body;
+      const result = await this.evaluationService.createEvaluation(
         promptId,
-        modelId
+        modelId,
+        benchmarkId
       );
       res.json(result);
     } catch (error) {
       res.status(500).json({ error: 'Internal server error' });
     }
   }
-
-  // GET /api/evaluations/prompt/:promptId
-  // async getEvaluationsByPrompt(req: Request, res: Response): Promise<void> {
-  //   try {
-  //     const promptId = Number(req.params.promptId);
-  //     const result = await this.evaluationService.findByPromptId(promptId);
-  //     res.json(result);
-  //   } catch (error) {
-  //     res.status(500).json({ error: 'Internal server error' });
-  //   }
-  // }
-
-  // GET /api/evaluations/prompt/:promptId/latest
-  // async getLatestEvaluationByPrompt(req: Request, res: Response): Promise<void> {
-  //   try {
-  //     const promptId = Number(req.params.promptId);
-  //     const result = await this.evaluationService.findLatestByPromptId(promptId);
-  //     if (!result) {
-  //       res.status(404).json({ error: 'Not found' });
-  //       return;
-  //     }
-  //     res.json(result);
-  //   } catch (error) {
-  //     res.status(500).json({ error: 'Internal server error' });
-  //   }
-  // }
 }
