@@ -22,6 +22,7 @@ describe('PromptService', () => {
     mockQueryBuilder = {
       createQueryBuilder: jest.fn().mockReturnThis(),
       leftJoinAndSelect: jest.fn().mockReturnThis(),
+      innerJoinAndSelect: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
       orderBy: jest.fn().mockReturnThis(),
       skip: jest.fn().mockReturnThis(),
@@ -54,7 +55,6 @@ describe('PromptService', () => {
       const promptData = {
         title: 'Test Prompt',
         formatInstruction: 'Test content',
-        modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
       };
@@ -62,10 +62,9 @@ describe('PromptService', () => {
       const mockPrompt = {
         id: 1,
         ...promptData,
-        f1_score: 0.85,
         created_at: new Date(),
         updated_at: new Date(),
-      } as Prompt;
+      } as Partial<Prompt> as Prompt;
 
       mockPromptRepo.create.mockReturnValue(mockPrompt);
       mockPromptRepo.save.mockResolvedValue(mockPrompt);
@@ -77,13 +76,12 @@ describe('PromptService', () => {
       expect(result).toEqual(mockPrompt);
     });
 
-    it('should throw error for invalid LLM model ID', async () => {
+    it('should throw error for invalid benchmark dataset ID', async () => {
       const promptData = {
         title: 'Test Prompt',
         formatInstruction: 'Test content',
-        modelId: 999,
         createdById: 1,
-        benchmarkDatasetId: 1,
+        benchmarkDatasetId: 999,
       };
 
       const dbError = new Error('Foreign key constraint violation');
@@ -96,7 +94,6 @@ describe('PromptService', () => {
     it('should throw error for missing required fields', async () => {
       const incompleteData = {
         title: 'Test Prompt',
-        modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
       } as any;
@@ -117,23 +114,21 @@ describe('PromptService', () => {
         id: 1,
         title: 'Prompt 1',
         formatInstruction: 'Content 1',
-        f1_score: 0.85,
-        modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
         created_at: new Date('2023-01-01'),
         updated_at: new Date('2023-01-01'),
+        evaluations: [{ f1_score: 0.85, is_latest: true }],
       },
       {
         id: 2,
         title: 'Prompt 2',
         formatInstruction: 'Content 2',
-        f1_score: 0.92,
-        modelId: 2,
         createdById: 1,
         benchmarkDatasetId: 1,
         created_at: new Date('2023-01-02'),
         updated_at: new Date('2023-01-02'),
+        evaluations: [{ f1_score: 0.92, is_latest: true }],
       },
     ] as Prompt[];
 
@@ -141,14 +136,10 @@ describe('PromptService', () => {
       mockQueryBuilder.getManyAndCount.mockResolvedValue([mockPrompts, 2]);
     });
 
-    it('should return all prompts without filters', async () => {
+    it('should return all prompts', async () => {
       const result = await promptService.findAll({});
 
       expect(mockPromptRepo.createQueryBuilder).toHaveBeenCalledWith('prompt');
-      expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith(
-        'prompt.model',
-        'model'
-      );
       expect(mockQueryBuilder.leftJoinAndSelect).toHaveBeenCalledWith(
         'prompt.createdBy',
         'createdBy'
@@ -157,28 +148,32 @@ describe('PromptService', () => {
         'prompt.benchmarkDataset',
         'benchmarkDataset'
       );
+      expect(mockQueryBuilder.innerJoinAndSelect).toHaveBeenCalledWith(
+        'prompt.evaluations',
+        'eval',
+        'eval.is_latest = :isLatest AND eval.modelId = :modelId',
+        { isLatest: true, modelId: 1 }
+      );
       expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
         'prompt.created_at',
         'DESC'
       );
       expect(mockQueryBuilder.skip).toHaveBeenCalledWith(0);
       expect(mockQueryBuilder.take).toHaveBeenCalledWith(10);
-      expect(result).toEqual({
-        items: mockPrompts,
-        total: 2,
-        page: 1,
-        limit: 10,
-      });
+      expect(result.items).toHaveLength(2);
+      expect(result.total).toBe(2);
+      expect(result.page).toBe(1);
+      expect(result.limit).toBe(10);
     });
 
-    it('should filter by LLM model ID', async () => {
-      await promptService.findAll({ modelId: 1 });
+    it('should use different model ID in evaluation join', async () => {
+      await promptService.findAll({ modelId: 2 });
 
-      expect(mockQueryBuilder.where).toHaveBeenCalledWith(
-        'prompt.modelId = :modelId',
-        {
-          modelId: 1,
-        }
+      expect(mockQueryBuilder.innerJoinAndSelect).toHaveBeenCalledWith(
+        'prompt.evaluations',
+        'eval',
+        'eval.is_latest = :isLatest AND eval.modelId = :modelId',
+        { isLatest: true, modelId: 2 }
       );
     });
 
@@ -190,20 +185,28 @@ describe('PromptService', () => {
     });
 
     it('should sort by F1 score in ascending order', async () => {
-      await promptService.findAll({ sort_by: 'f1_score', order: 'ASC' });
+      await promptService.findAll({
+        sort_by: 'f1_score',
+        order: 'ASC',
+      });
 
       expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
-        'prompt.f1_score',
-        'ASC'
+        'eval.f1_score',
+        'ASC',
+        'NULLS LAST'
       );
     });
 
     it('should sort by F1 score in descending order', async () => {
-      await promptService.findAll({ sort_by: 'f1_score', order: 'DESC' });
+      await promptService.findAll({
+        sort_by: 'f1_score',
+        order: 'DESC',
+      });
 
       expect(mockQueryBuilder.orderBy).toHaveBeenCalledWith(
-        'prompt.f1_score',
-        'DESC'
+        'eval.f1_score',
+        'DESC',
+        'NULLS LAST'
       );
     });
 
@@ -212,6 +215,34 @@ describe('PromptService', () => {
 
       expect(mockQueryBuilder.skip).toHaveBeenCalledWith(0);
       expect(mockQueryBuilder.take).toHaveBeenCalledWith(10);
+    });
+
+    it('should process evaluations and set latest_f1_score', async () => {
+      const mockPromptsWithEvaluations = [
+        {
+          id: 1,
+          title: 'Prompt 1',
+          formatInstruction: 'Content 1',
+          createdById: 1,
+          benchmarkDatasetId: 1,
+          created_at: new Date('2023-01-01'),
+          updated_at: new Date('2023-01-01'),
+          evaluations: [{ f1_score: 0.85, is_latest: true }],
+        },
+      ] as Prompt[];
+
+      mockQueryBuilder.getManyAndCount.mockResolvedValue([
+        mockPromptsWithEvaluations,
+        1,
+      ]);
+
+      const result = await promptService.findAll({});
+
+      expect(result.items[0].latest_f1_score).toBe(0.85);
+      expect(result.items[0].latest_evaluation).toEqual({
+        f1_score: 0.85,
+        is_latest: true,
+      });
     });
   });
 
@@ -222,13 +253,11 @@ describe('PromptService', () => {
         id: 1,
         title: 'Updated Title',
         formatInstruction: 'Original content',
-        f1_score: 0.85,
-        modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
         created_at: new Date(),
         updated_at: new Date(),
-      } as Prompt;
+      } as Partial<Prompt> as Prompt;
 
       mockPromptRepo.update.mockResolvedValue({ affected: 1 } as any);
       mockPromptRepo.findOne.mockResolvedValue(mockUpdatedPrompt);
@@ -238,24 +267,22 @@ describe('PromptService', () => {
       expect(mockPromptRepo.update).toHaveBeenCalledWith(1, updateData);
       expect(mockPromptRepo.findOne).toHaveBeenCalledWith({
         where: { id: 1 },
-        relations: ['model', 'createdBy', 'benchmarkDataset'],
+        relations: ['createdBy', 'benchmarkDataset'],
       });
       expect(result).toEqual(mockUpdatedPrompt);
     });
 
-    it('should update LLM model successfully', async () => {
-      const updateData = { modelId: 2 };
+    it('should update format instruction successfully', async () => {
+      const updateData = { formatInstruction: 'Updated format instruction' };
       const mockUpdatedPrompt = {
         id: 1,
         title: 'Test Prompt',
-        formatInstruction: 'Test content',
-        f1_score: 0.85,
-        modelId: 2,
+        formatInstruction: 'Updated format instruction',
         createdById: 1,
         benchmarkDatasetId: 1,
         created_at: new Date(),
         updated_at: new Date(),
-      } as Prompt;
+      } as Partial<Prompt> as Prompt;
 
       mockPromptRepo.update.mockResolvedValue({ affected: 1 } as any);
       mockPromptRepo.findOne.mockResolvedValue(mockUpdatedPrompt);
@@ -263,7 +290,7 @@ describe('PromptService', () => {
       const result = await promptService.update(1, updateData);
 
       expect(mockPromptRepo.update).toHaveBeenCalledWith(1, updateData);
-      expect(result.modelId).toBe(2);
+      expect(result.formatInstruction).toBe('Updated format instruction');
     });
 
     it('should throw error when prompt does not exist', async () => {
@@ -309,13 +336,11 @@ describe('PromptService', () => {
         id: 1,
         title: 'Test Prompt',
         formatInstruction: 'Test content',
-        f1_score: 0.85,
-        modelId: 1,
         createdById: 1,
         benchmarkDatasetId: 1,
         created_at: new Date(),
         updated_at: new Date(),
-      } as Prompt;
+      } as Partial<Prompt> as Prompt;
 
       mockPromptRepo.findOne.mockResolvedValue(mockPrompt);
 
@@ -323,7 +348,7 @@ describe('PromptService', () => {
 
       expect(mockPromptRepo.findOne).toHaveBeenCalledWith({
         where: { id: 1 },
-        relations: ['model', 'createdBy', 'benchmarkDataset'],
+        relations: ['createdBy', 'benchmarkDataset'],
       });
       expect(result).toEqual(mockPrompt);
     });
