@@ -343,7 +343,6 @@ async function insertPrompts(
 async function insertEvaluations(
   dataSource: DataSource,
   models: LlmModel[],
-  benchmarkDatasets: BenchmarkDataset[],
   prompts: Prompt[]
 ): Promise<void> {
   const evaluationRepository = dataSource.getRepository(Evaluation);
@@ -352,170 +351,65 @@ async function insertEvaluations(
   const claudeModel = models.find((model) => model.name === 'Claude');
   const geminiModel = models.find((model) => model.name === 'Gemini');
 
-  const benchmark_data1 = benchmarkDatasets.find((dataset) =>
-    dataset.input_text.includes('千と千尋の神隠し')
-  );
-  const benchmark_data2 = benchmarkDatasets.find((dataset) =>
-    dataset.input_text.includes('シン・ゴジラ')
-  );
-
-  const prompt1 = prompts.find((prompt) =>
-    prompt.title.includes('JSON Schema Validation Dataset(千と千尋の神隠し)')
-  );
-  const prompt2 = prompts.find((prompt) =>
-    prompt.title.includes('Text Sentiment Analysis')
-  );
-  const prompt3 = prompts.find((prompt) =>
-    prompt.title.includes('Advanced Schema Validator')
-  );
-
   const promptRepository = dataSource.getRepository(Prompt);
-  const allPrompts = await promptRepository.find();
 
-  if (
-    !gpt4Model ||
-    !claudeModel ||
-    !geminiModel ||
-    !benchmark_data1 ||
-    !benchmark_data2 ||
-    !prompt1 ||
-    !prompt2 ||
-    !prompt3 ||
-    allPrompts.length === 0
-  )
+  if (!gpt4Model || !claudeModel || !geminiModel || prompts.length === 0)
     return;
 
   const evaluations = [
-    // gpt4Model
     {
       f1_score: 0.92,
       is_latest: true,
       modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt1.id,
-    },
-    {
-      f1_score: 0.87,
-      is_latest: true,
-      modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt2.id,
-    },
-    {
-      f1_score: 0.89,
-      is_latest: true,
-      modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt3.id,
+      promptId: prompts[0].id,
     },
     {
       f1_score: 0.85,
       is_latest: true,
       modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt1.id,
+      promptId: prompts[1].id,
     },
     {
-      f1_score: 0.91,
+      f1_score: 0.75,
       is_latest: true,
       modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt2.id,
+      promptId: prompts[2].id,
     },
     {
       f1_score: 0.88,
       is_latest: true,
-      modelId: gpt4Model.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt3.id,
-    },
-
-    // claudeModel
-    {
-      f1_score: 0.84,
-      is_latest: true,
       modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt1.id,
-    },
-    {
-      f1_score: 0.86,
-      is_latest: true,
-      modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt2.id,
-    },
-    {
-      f1_score: 0.83,
-      is_latest: true,
-      modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt3.id,
+      promptId: prompts[0].id,
     },
     {
       f1_score: 0.9,
       is_latest: true,
       modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt1.id,
+      promptId: prompts[1].id,
     },
     {
-      f1_score: 0.87,
+      f1_score: 0.7,
       is_latest: true,
       modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt2.id,
+      promptId: prompts[2].id,
     },
     {
-      f1_score: 0.85,
-      is_latest: true,
-      modelId: claudeModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt3.id,
-    },
-
-    // geminiModel
-    {
-      f1_score: 0.81,
+      f1_score: 0.83,
       is_latest: true,
       modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt1.id,
-    },
-    {
-      f1_score: 0.84,
-      is_latest: true,
-      modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt2.id,
-    },
-    {
-      f1_score: 0.79,
-      is_latest: true,
-      modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data1.id,
-      promptId: prompt3.id,
+      promptId: prompts[0].id,
     },
     {
       f1_score: 0.86,
       is_latest: true,
       modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt1.id,
+      promptId: prompts[1].id,
     },
     {
-      f1_score: 0.82,
+      f1_score: 0.7,
       is_latest: true,
       modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt2.id,
-    },
-    {
-      f1_score: 0.88,
-      is_latest: true,
-      modelId: geminiModel.id,
-      benchmarkDatasetId: benchmark_data2.id,
-      promptId: prompt3.id,
+      promptId: prompts[2].id,
     },
   ];
 
@@ -523,7 +417,6 @@ async function insertEvaluations(
     const existingEvaluation = await evaluationRepository.findOne({
       where: {
         modelId: evaluationData.modelId,
-        benchmarkDatasetId: evaluationData.benchmarkDatasetId,
         promptId: evaluationData.promptId,
       },
     });
@@ -567,7 +460,7 @@ export async function initData(): Promise<void> {
     console.log('Prompts inserted');
 
     const prompts = await dataSource.getRepository(Prompt).find();
-    await insertEvaluations(dataSource, models, benchmarkDatasets, prompts);
+    await insertEvaluations(dataSource, models, prompts);
     console.log('Evaluations inserted');
 
     console.log('All sample data has been inserted successfully');
