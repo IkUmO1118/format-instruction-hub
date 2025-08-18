@@ -352,11 +352,21 @@ async function insertEvaluations(
   const claudeModel = models.find((model) => model.name === 'Claude');
   const geminiModel = models.find((model) => model.name === 'Gemini');
 
-  const dataset1 = benchmarkDatasets.find((dataset) =>
+  const benchmark_data1 = benchmarkDatasets.find((dataset) =>
     dataset.input_text.includes('千と千尋の神隠し')
   );
-  const dataset2 = benchmarkDatasets.find((dataset) =>
+  const benchmark_data2 = benchmarkDatasets.find((dataset) =>
     dataset.input_text.includes('シン・ゴジラ')
+  );
+
+  const prompt1 = prompts.find((prompt) =>
+    prompt.title.includes('JSON Schema Validation Dataset(千と千尋の神隠し)')
+  );
+  const prompt2 = prompts.find((prompt) =>
+    prompt.title.includes('Text Sentiment Analysis')
+  );
+  const prompt3 = prompts.find((prompt) =>
+    prompt.title.includes('Advanced Schema Validator')
   );
 
   const promptRepository = dataSource.getRepository(Prompt);
@@ -366,54 +376,146 @@ async function insertEvaluations(
     !gpt4Model ||
     !claudeModel ||
     !geminiModel ||
-    !dataset1 ||
-    !dataset2 ||
+    !benchmark_data1 ||
+    !benchmark_data2 ||
+    !prompt1 ||
+    !prompt2 ||
+    !prompt3 ||
     allPrompts.length === 0
   )
     return;
 
   const evaluations = [
+    // gpt4Model
     {
       f1_score: 0.92,
       is_latest: true,
       modelId: gpt4Model.id,
-      benchmarkDatasetId: dataset1.id,
-      promptId: allPrompts[0].id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt1.id,
     },
     {
-      f1_score: 0.88,
+      f1_score: 0.87,
       is_latest: true,
-      modelId: claudeModel.id,
-      benchmarkDatasetId: dataset1.id,
-      promptId: allPrompts[0].id,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.89,
+      is_latest: true,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt3.id,
     },
     {
       f1_score: 0.85,
       is_latest: true,
       modelId: gpt4Model.id,
-      benchmarkDatasetId: dataset2.id,
-      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt1.id,
+    },
+    {
+      f1_score: 0.91,
+      is_latest: true,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.88,
+      is_latest: true,
+      modelId: gpt4Model.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt3.id,
+    },
+
+    // claudeModel
+    {
+      f1_score: 0.84,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt1.id,
+    },
+    {
+      f1_score: 0.86,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.83,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt3.id,
     },
     {
       f1_score: 0.9,
       is_latest: true,
       modelId: claudeModel.id,
-      benchmarkDatasetId: dataset2.id,
-      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt1.id,
     },
     {
-      f1_score: 0.83,
+      f1_score: 0.87,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.85,
+      is_latest: true,
+      modelId: claudeModel.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt3.id,
+    },
+
+    // geminiModel
+    {
+      f1_score: 0.81,
       is_latest: true,
       modelId: geminiModel.id,
-      benchmarkDatasetId: dataset1.id,
-      promptId: allPrompts[0].id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt1.id,
+    },
+    {
+      f1_score: 0.84,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.79,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: benchmark_data1.id,
+      promptId: prompt3.id,
     },
     {
       f1_score: 0.86,
       is_latest: true,
       modelId: geminiModel.id,
-      benchmarkDatasetId: dataset2.id,
-      promptId: allPrompts[1] ? allPrompts[1].id : allPrompts[0].id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt1.id,
+    },
+    {
+      f1_score: 0.82,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt2.id,
+    },
+    {
+      f1_score: 0.88,
+      is_latest: true,
+      modelId: geminiModel.id,
+      benchmarkDatasetId: benchmark_data2.id,
+      promptId: prompt3.id,
     },
   ];
 
