@@ -55,11 +55,11 @@ export class PromptController {
   async getAllPrompts(req: Request, res: Response): Promise<void> {
     try {
       const options = {
-        page: Number(req.query.page) || 1,
-        limit: Number(req.query.limit) || 20,
-        modelId: Number(req.query.modelId) || 1,
+        page: Number(req.query.page),
+        limit: Number(req.query.limit),
+        modelId: Number(req.query.modelId),
         sort_by: req.query.sort_by as 'created_at' | 'f1_score',
-        order: (req.query.order as 'ASC' | 'DESC') || 'DESC',
+        order: req.query.order as 'ASC' | 'DESC',
       };
       const result = await this.promptService.findAll(options);
       res.json(result);

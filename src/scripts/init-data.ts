@@ -343,7 +343,7 @@ async function insertEvaluations(
 
   const evaluations = [
     {
-      f1_score: 0.92,
+      f1_score: 0.75,
       is_latest: true,
       modelId: gpt4Model.id,
       promptId: prompts[0].id,
@@ -355,7 +355,7 @@ async function insertEvaluations(
       promptId: prompts[1].id,
     },
     {
-      f1_score: 0.75,
+      f1_score: 0.93,
       is_latest: true,
       modelId: gpt4Model.id,
       promptId: prompts[2].id,
@@ -391,7 +391,7 @@ async function insertEvaluations(
       promptId: prompts[1].id,
     },
     {
-      f1_score: 0.7,
+      f1_score: 0.9,
       is_latest: true,
       modelId: geminiModel.id,
       promptId: prompts[2].id,

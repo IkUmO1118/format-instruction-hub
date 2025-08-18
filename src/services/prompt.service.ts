@@ -11,7 +11,6 @@ export class PromptService {
   async create(data: {
     title: string;
     formatInstruction: string;
-    modelId: number;
     createdById: number;
     benchmarkDatasetId: number;
   }): Promise<Prompt> {
@@ -19,7 +18,6 @@ export class PromptService {
       const prompt = this.promptRepo.create({
         title: data.title,
         formatInstruction: data.formatInstruction,
-        modelId: data.modelId,
         createdById: data.createdById,
         benchmarkDatasetId: data.benchmarkDatasetId,
       });
@@ -33,7 +31,7 @@ export class PromptService {
     try {
       return await this.promptRepo.findOne({
         where: { id },
-        relations: ['model', 'createdBy', 'benchmarkDataset'],
+        relations: ['createdBy', 'benchmarkDataset'],
       });
     } catch (error) {
       throw error;
@@ -64,7 +62,7 @@ export class PromptService {
   async findAll(options: {
     page?: number;
     limit?: number;
-    modelId: number;
+    modelId?: number;
     sort_by?: 'created_at' | 'f1_score';
     order?: 'ASC' | 'DESC';
   }): Promise<{ items: Prompt[]; total: number; page: number; limit: number }> {
@@ -74,17 +72,17 @@ export class PromptService {
       const skip = (page - 1) * limit;
       const sortBy = options.sort_by || 'created_at';
       const order = options.order || 'DESC';
+      const modelId = options.modelId || 1;
 
       const queryBuilder = this.promptRepo
         .createQueryBuilder('prompt')
-        .leftJoinAndSelect('prompt.model', 'model')
         .leftJoinAndSelect('prompt.createdBy', 'createdBy')
         .leftJoinAndSelect('prompt.benchmarkDataset', 'benchmarkDataset')
         .innerJoinAndSelect(
           'prompt.evaluations',
           'eval',
           'eval.is_latest = :isLatest AND eval.modelId = :modelId',
-          { isLatest: true, modelId: options.modelId }
+          { isLatest: true, modelId }
         );
 
       // ソート設定
@@ -99,7 +97,7 @@ export class PromptService {
 
       const [items, total] = await queryBuilder.getManyAndCount();
 
-      // 結果を処理してF1スコアを設定
+      // 結果を処理してpromptIdとF1スコアを設定
       const processedItems = items.map((prompt) => {
         if (prompt.evaluations && prompt.evaluations.length > 0) {
           prompt.latest_f1_score = prompt.evaluations[0].f1_score;
