@@ -16,11 +16,10 @@ export class EvaluationController {
   // POST /api/evaluations
   async createEvaluation(req: Request, res: Response): Promise<void> {
     try {
-      const { promptId, modelId, benchmarkId } = req.body;
+      const { promptId, modelId } = req.body;
       const result = await this.evaluationService.createEvaluation(
         promptId,
-        modelId,
-        benchmarkId
+        modelId
       );
       res.json(result);
     } catch (error) {
