@@ -278,14 +278,11 @@ async function insertBenchmarkDatasets(
 async function insertPrompts(
   dataSource: DataSource,
   users: User[],
-  models: LlmModel[],
   benchmarkDatasets: BenchmarkDataset[]
 ): Promise<void> {
   const promptRepository = dataSource.getRepository(Prompt);
 
   const adminUser = users.find((user) => user.role === 'admin');
-  const gpt4Model = models.find((model) => model.name === 'GPT');
-  const claudeModel = models.find((model) => model.name === 'Claude');
   const benchmark_data1 = benchmarkDatasets.find((dataset) =>
     dataset.input_text.includes('千と千尋の神隠し')
   );
@@ -293,21 +290,13 @@ async function insertPrompts(
     dataset.input_text.includes('シン・ゴジラ')
   );
 
-  if (
-    !adminUser ||
-    !gpt4Model ||
-    !claudeModel ||
-    !benchmark_data1 ||
-    !benchmark_data2
-  )
-    return;
+  if (!adminUser || !benchmark_data1 || !benchmark_data2) return;
 
   const prompts = [
     {
       title: 'JSON Schema Validation Dataset(千と千尋の神隠し)',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      modelId: gpt4Model.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data1.id,
     },
@@ -315,7 +304,6 @@ async function insertPrompts(
       title: 'Text Sentiment Analysis',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      modelId: claudeModel.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data2.id,
     },
@@ -323,7 +311,6 @@ async function insertPrompts(
       title: 'Advanced Schema Validator',
       formatInstruction:
         '# 出力形式以下のJSONスキーマで出力してください。バックスラッシュ(```json)等で囲むことは禁止されています。JSONスキーマとして解釈可能なPlain Textを出力してください。{"title": "string","director": "string","year": "number","genre": "string","cast": [{"character": "string","actor": "string"}],"box_office": {"amount": "number","currency": "string","ranking": "string"},"production_company": "string","runtime": "number (minutes)"}',
-      modelId: gpt4Model.id,
       createdById: adminUser.id,
       benchmarkDatasetId: benchmark_data1.id,
     },
@@ -350,8 +337,6 @@ async function insertEvaluations(
   const gpt4Model = models.find((model) => model.name === 'GPT');
   const claudeModel = models.find((model) => model.name === 'Claude');
   const geminiModel = models.find((model) => model.name === 'Gemini');
-
-  const promptRepository = dataSource.getRepository(Prompt);
 
   if (!gpt4Model || !claudeModel || !geminiModel || prompts.length === 0)
     return;
@@ -456,7 +441,7 @@ export async function initData(): Promise<void> {
     );
     console.log('Benchmark datasets inserted');
 
-    await insertPrompts(dataSource, users, models, benchmarkDatasets);
+    await insertPrompts(dataSource, users, benchmarkDatasets);
     console.log('Prompts inserted');
 
     const prompts = await dataSource.getRepository(Prompt).find();
