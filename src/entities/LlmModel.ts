@@ -27,7 +27,4 @@ export class LlmModel {
 
   @UpdateDateColumn()
   updated_at!: Date;
-
-  @OneToMany(() => Prompt, (prompt) => prompt.model)
-  prompts!: Prompt[];
 }

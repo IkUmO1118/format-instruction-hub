@@ -9,7 +9,6 @@ import {
   OneToMany,
 } from 'typeorm';
 import { User } from './User';
-import { LlmModel } from './LlmModel';
 import { BenchmarkDataset } from './BenchmarkDataset';
 import { Evaluation } from './Evaluation';
 
@@ -24,9 +23,6 @@ export class Prompt {
   @Column({ type: 'text', nullable: false, name: 'format_instruction' })
   formatInstruction!: string;
 
-  @Column({ name: 'model_id', nullable: false })
-  modelId!: number;
-
   @Column({ name: 'created_by', nullable: false })
   createdById!: number;
 
@@ -35,10 +31,6 @@ export class Prompt {
 
   @UpdateDateColumn()
   updated_at!: Date;
-
-  @ManyToOne(() => LlmModel, (model) => model.prompts)
-  @JoinColumn({ name: 'model_id' })
-  model!: LlmModel;
 
   @ManyToOne(() => User, (user) => user.prompts)
   @JoinColumn({ name: 'created_by' })
@@ -54,7 +46,7 @@ export class Prompt {
   benchmarkDataset!: BenchmarkDataset;
 
   // 評価との関係
-  @OneToMany(() => Evaluation, evaluation => evaluation.prompt)
+  @OneToMany(() => Evaluation, (evaluation) => evaluation.prompt)
   evaluations!: Evaluation[];
 
   // 仮想カラム：最新のF1スコア（クエリ時に計算）
