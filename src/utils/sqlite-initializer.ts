@@ -1,8 +1,6 @@
 import { DataSource } from 'typeorm';
 import { getAllEntities } from '../entities';
-import { User } from '../entities/User';
 import { ExportUser } from '../entities/ExportUser';
-import { get } from 'http';
 
 export class SQLiteInitializer {
   static async createNewDatabase(filepath: string): Promise<DataSource> {
@@ -23,7 +21,7 @@ export class SQLiteInitializer {
     await userRepo.save({
       username: 'Admin',
       role: 'admin',
-      email: null, // Exportではemailは除外
+      email: null,
     });
   }
 }

@@ -14,67 +14,49 @@ import { Organization } from '../entities/Organization';
 import { ExportUser } from '../entities/ExportUser';
 
 export class ExportService {
-  private isDev: boolean = process.env.NODE_ENV === 'development';
-
   constructor(private dataSource: DataSource) {}
 
-  async exportToSQLite(exportType: 'full' | 'public'): Promise<string> {
-    console.log('ExportService: Starting export, type:', exportType);
-
+  async exportToSQLite(): Promise<string> {
     // ディレクトリ作成
     if (!fs.existsSync('./exports')) {
       fs.mkdirSync('./exports');
-      console.log('ExportService: Created exports directory');
     }
 
     const exportId = uuidv4();
     const exportPath = path.join('./exports', `export-${exportId}.db`);
-    console.log('ExportService: Export path:', exportPath);
 
     // SQLiteデータベース作成
-    console.log('ExportService: Creating SQLite database');
     const sqliteDataSource = await SQLiteInitializer.createNewDatabase(
       exportPath
     );
-    console.log('ExportService: SQLite database created successfully');
 
     try {
       // 1. LLMModels（全て）
-      console.log('ExportService: Copying LLM models');
       await this.copyLLMModels(sqliteDataSource);
 
       // 2. Organizations（BenchmarkDatasetsが参照するため先にコピー）
-      console.log('ExportService: Copying organizations');
       await this.copyOrganizations(sqliteDataSource);
 
       // 3. Users（最小限）
-      console.log('ExportService: Copying all users (full export)');
       await this.copyUsers(sqliteDataSource);
 
       // 初期ユーザーの追加
-      console.log('ExportService: Adding initial user (public export)');
       await SQLiteInitializer.addInitialUser(sqliteDataSource);
 
       // 4. BenchmarkDatasets（OrganizationsとUsersの後）
-      console.log('ExportService: Copying benchmark datasets');
       await this.copyBenchmarkDatasets(sqliteDataSource);
 
       // 5. Prompts（BenchmarkDatasetsの後）
-      console.log('ExportService: Copying prompts');
       await this.copyPrompts(sqliteDataSource);
 
       // 6. Evaluations（関連するpromptのみ）
-      console.log('ExportService: Copying evaluations');
       await this.copyEvaluations(sqliteDataSource);
 
       // 7. Configs（standalone設定を追加）
-      console.log('ExportService: Adding standalone config');
       await this.addStandaloneConfig(sqliteDataSource);
 
-      console.log('ExportService: Export completed successfully');
       return exportPath;
     } finally {
-      console.log('ExportService: Destroying SQLite connection');
       await sqliteDataSource.destroy();
     }
   }
@@ -119,24 +101,10 @@ export class ExportService {
         where: { id: prompt.createdById },
       });
 
-      if (!userExists) {
-        console.log(
-          `ExportService: User ${prompt.createdById} not found, skipping prompt ${prompt.id}`
-        );
-        continue;
-      }
-
       // benchmark_dataset_idが存在することを確認
       const datasetExists = await sqliteDatasetRepo.findOne({
         where: { id: prompt.benchmarkDatasetId },
       });
-
-      if (!datasetExists) {
-        console.log(
-          `ExportService: BenchmarkDataset ${prompt.benchmarkDatasetId} not found, skipping prompt ${prompt.id}`
-        );
-        continue;
-      }
 
       await sqlitePromptRepo.save(prompt);
     }
@@ -157,32 +125,6 @@ export class ExportService {
         where: { id: dataset.createdById },
       });
 
-      if (!userExists) {
-        console.log(
-          `ExportService: User ${dataset.createdById} not found, skipping dataset ${dataset.id}`
-        );
-        continue;
-      }
-
-      // organizationIdがnullでない場合、組織が存在することを確認
-      if (dataset.organizationId) {
-        const sqliteOrgRepo = sqliteDataSource.getRepository(Organization);
-        const orgExists = await sqliteOrgRepo.findOne({
-          where: { id: dataset.organizationId },
-        });
-
-        if (!orgExists) {
-          console.log(
-            `ExportService: Organization ${dataset.organizationId} not found, setting to null for dataset ${dataset.id}`
-          );
-          // 組織が存在しない場合はnullに設定
-          const datasetCopy = { ...dataset };
-          datasetCopy.organizationId = null;
-          await sqliteDatasetRepo.save(datasetCopy);
-          continue;
-        }
-      }
-
       await sqliteDatasetRepo.save(dataset);
     }
   }
@@ -201,24 +143,10 @@ export class ExportService {
         where: { id: evaluation.promptId },
       });
 
-      if (!promptExists) {
-        console.log(
-          `ExportService: Prompt ${evaluation.promptId} not found, skipping evaluation ${evaluation.id}`
-        );
-        continue;
-      }
-
       // model_idが存在することを確認
       const modelExists = await sqliteLlmRepo.findOne({
         where: { id: evaluation.modelId },
       });
-
-      if (!modelExists) {
-        console.log(
-          `ExportService: Model ${evaluation.modelId} not found, skipping evaluation ${evaluation.id}`
-        );
-        continue;
-      }
 
       await sqliteEvaluationRepo.save(evaluation);
     }
