@@ -1,15 +1,28 @@
 import { Router } from 'express';
 import { PromptController } from '../controllers/prompt.controller';
+import { AppDataSource } from '../config/database.config';
+import { PromptService } from '../services/prompt.service';
+import { DataSource } from 'typeorm';
 
-export function promptRoutes(controller: PromptController): Router {
+export function createPromptRoutes(dataSource: DataSource): Router {
   const router = Router();
+  const promptService = new PromptService(dataSource);
+  const promptController = new PromptController(promptService);
 
-  router.post('/prompts', (req, res) => controller.createPrompt(req, res));
-  router.get('/prompts', (req, res) => controller.getAllPrompts(req, res));
-  router.get('/prompts/:id', (req, res) => controller.getPrompt(req, res));
-  router.put('/prompts/:id', (req, res) => controller.updatePrompt(req, res));
-  router.delete('/prompts/:id', (req, res) =>
-    controller.deletePrompt(req, res)
+  router.post('/', (req, res) =>
+    promptController.createPrompt(req, res)
+  );
+  router.get('/', (req, res) =>
+    promptController.getAllPrompts(req, res)
+  );
+  router.get('/:id', (req, res) =>
+    promptController.getPrompt(req, res)
+  );
+  router.put('/:id', (req, res) =>
+    promptController.updatePrompt(req, res)
+  );
+  router.delete('/:id', (req, res) =>
+    promptController.deletePrompt(req, res)
   );
 
   return router;
