@@ -6,9 +6,9 @@ import { LlmModel } from '../entities/LlmModel';
 import { Prompt } from '../entities/Prompt';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
 import { Organization } from '../entities/Organization';
-import { DatasetItem } from '../entities/DatasetItem';
 import { Export } from '../entities/Export';
 import { Config } from '../entities/Config';
+import { Evaluation } from '../entities/Evaluation';
 
 const colors = {
   reset: '\x1b[0m',
@@ -48,7 +48,7 @@ async function testConnection(mode: 'saas' | 'standalone') {
               Prompt,
               BenchmarkDataset,
               Organization,
-              DatasetItem,
+              Evaluation,
               Export,
               Config,
             ],
@@ -64,7 +64,7 @@ async function testConnection(mode: 'saas' | 'standalone') {
               Prompt,
               BenchmarkDataset,
               Organization,
-              DatasetItem,
+              Evaluation,
               Export,
               Config,
             ],
