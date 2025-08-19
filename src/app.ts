@@ -7,17 +7,12 @@ import compression from 'compression';
 import { AppDataSource, getDataSourceOptions } from './config/database.config';
 import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
+import { StandaloneSetup } from './utils/standalone-setup';
 import { PromptService } from './services/prompt.service';
 import { PromptController } from './controllers/prompt.controller';
 
 import 'dotenv/config';
-import { promptRoutes } from './routes/prompt.routes';
-import { BenchmarkService } from './services/benchmark.service';
-import { BenchmarkController } from './controllers/benchmark.controller';
-import { benchmarkRoutes } from './routes/benchmark.route';
-import { EvaluationService } from './services/evaluation.service';
-import { EvaluationController } from './controllers/evaluation.controller';
-import { evaluationRoutes } from './routes/evaluation.route';
+import { createRoutes } from './routes';
 
 const app = express();
 
@@ -43,7 +38,14 @@ app.use(
 async function bootstrap() {
   try {
     const config = AppConfig.getInstance();
-    console.log(`Starting in ${config.getMode()} mode`);
+    const mode = config.getMode();
+    
+    console.log(`Starting in ${mode.toUpperCase()} mode...`);
+    
+    // スタンドアロンモードの場合、初期化チェック
+    if (mode === 'standalone') {
+      await StandaloneSetup.checkAndInitialize();
+    }
 
     const dbSwitcher = new DatabaseSwitcher();
     const dataSource = await dbSwitcher.getConnection();
@@ -58,20 +60,8 @@ async function bootstrap() {
       await AppDataSource.runMigrations();
     }
 
-    // サービスの初期化
-    const promptService = new PromptService(dataSource);
-    const benchmarkService = new BenchmarkService(dataSource);
-    const evaluationService = new EvaluationService(dataSource);
-
-    // コントローラーの初期化
-    const promptController = new PromptController(promptService);
-    const benchmarkController = new BenchmarkController(benchmarkService);
-    const evaluationController = new EvaluationController(evaluationService);
-
     // ルート設定
-    app.use('/api', promptRoutes(promptController));
-    app.use('/api', benchmarkRoutes(benchmarkController));
-    app.use('/api', evaluationRoutes(evaluationController));
+    app.use('/api', createRoutes(dataSource));
 
     // ヘルスチェック
     app.get('/health', (req, res) => {
