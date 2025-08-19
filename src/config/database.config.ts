@@ -1,5 +1,6 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
 import 'dotenv/config';
+import { getExportEntities } from '../entities';
 
 export function getDataSourceOptions(): DataSourceOptions {
   const mode = process.env.APP_MODE || 'standalone';
@@ -22,8 +23,8 @@ export function getDataSourceOptions(): DataSourceOptions {
 
   return {
     type: 'sqlite',
-    database: process.env.SQLITE_PATH || './data/prompts.db',
-    entities: ['src/entities/**/*.ts'],
+    database: process.env.SQLITE_PATH || './data/database.db',
+    entities: getExportEntities(),
     migrations: ['src/migrations/sqlite/**/*.ts'],
     synchronize: isDevelopment,
     logging: isDevelopment,

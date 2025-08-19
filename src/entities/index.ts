@@ -21,3 +21,16 @@ export function getAllEntities() {
     Organization,
   ];
 }
+
+export function getExportEntities() {
+  return [
+    User,
+    Prompt,
+    LlmModel,
+    BenchmarkDataset,
+    Evaluation,
+    Config,
+    Export,
+    Organization,
+  ];
+}
