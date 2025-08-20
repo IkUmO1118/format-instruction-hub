@@ -8,8 +8,6 @@ import { AppDataSource, getDataSourceOptions } from './config/database.config';
 import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
 import { StandaloneSetup } from './utils/standalone-setup';
-import { PromptService } from './services/prompt.service';
-import { PromptController } from './controllers/prompt.controller';
 
 import 'dotenv/config';
 import { createRoutes } from './routes';
@@ -39,9 +37,9 @@ async function bootstrap() {
   try {
     const config = AppConfig.getInstance();
     const mode = config.getMode();
-    
+
     console.log(`Starting in ${mode.toUpperCase()} mode...`);
-    
+
     // スタンドアロンモードの場合、初期化チェック
     if (mode === 'standalone') {
       await StandaloneSetup.checkAndInitialize();

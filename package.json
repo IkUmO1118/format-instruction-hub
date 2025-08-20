@@ -10,7 +10,7 @@
     "start:standalone": "APP_MODE=standalone node dist/app.js",
     "dev:saas": "APP_MODE=saas nodemon --exec ts-node src/app.ts",
     "dev:standalone": "APP_MODE=standalone nodemon --exec ts-node src/app.ts",
-    "clean": "rm -rf dist/ exports/ uploads/ data/*.db export.db",
+    "clean": "rm -rf dist/ exports/ uploads/ data/ *.db",
     "build:binary": "npm run build && pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux",
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:generate": "npm run typeorm migration:generate -- -d src/config/database.config.ts",

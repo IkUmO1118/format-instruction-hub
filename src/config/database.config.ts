@@ -1,6 +1,6 @@
 import { DataSource, DataSourceOptions } from 'typeorm';
 import 'dotenv/config';
-import { getExportEntities } from '../entities';
+import { getAllEntities, getStandaloneEntities } from '../entities';
 
 export function getDataSourceOptions(): DataSourceOptions {
   const mode = process.env.APP_MODE || 'standalone';
@@ -14,7 +14,7 @@ export function getDataSourceOptions(): DataSourceOptions {
       username: process.env.DB_USERNAME || 'postgres',
       password: process.env.DB_PASSWORD || 'password',
       database: process.env.DB_NAME || 'database',
-      entities: ['src/entities/**/*.ts'],
+      entities: getAllEntities(),
       migrations: ['src/migrations/postgres/**/*.ts'],
       synchronize: isDevelopment,
       logging: isDevelopment,
@@ -23,8 +23,8 @@ export function getDataSourceOptions(): DataSourceOptions {
 
   return {
     type: 'sqlite',
-    database: process.env.SQLITE_PATH || './data/database.db',
-    entities: getExportEntities(),
+    database: process.env.SQLITE_PATH || './data/standalone.db',
+    entities: getStandaloneEntities(),
     migrations: ['src/migrations/sqlite/**/*.ts'],
     synchronize: isDevelopment,
     logging: isDevelopment,
