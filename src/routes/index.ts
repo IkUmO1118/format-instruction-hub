@@ -24,7 +24,7 @@ export function createRoutes(dataSource: DataSource): Router {
 
   // Import機能（スタンドアロン版のみ）
   if (mode === 'standalone') {
-    router.use('/import', createImportRoutes(dataSource));
+    router.use('/initialize', createImportRoutes(dataSource));
   }
 
   return router;

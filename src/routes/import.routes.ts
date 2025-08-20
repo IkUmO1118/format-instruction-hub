@@ -11,7 +11,7 @@ export function createImportRoutes(dataSource: DataSource): Router {
   const importService = new ImportService(dataSource);
   const importController = new ImportController(importService);
 
-  router.post('/initialize', uploadMiddleware, (req, res) =>
+  router.post('/', uploadMiddleware, (req, res) =>
     importController.initializeDatabase(req, res)
   );
 
