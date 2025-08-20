@@ -13,7 +13,7 @@ import { Prompt } from '../../entities/Prompt';
 import { User } from '../../entities/User';
 import { PromptService } from '../../services/prompt.service';
 import { PromptController } from '../../controllers/prompt.controller';
-import { promptRoutes } from '../../routes/prompt.routes';
+import { createPromptRoutes } from '../../routes/prompt.routes';
 
 describe('Prompt API E2E Tests', () => {
   let app: express.Application;
@@ -67,9 +67,7 @@ describe('Prompt API E2E Tests', () => {
       }
     );
 
-    promptService = new PromptService(dataSource);
-    const promptController = new PromptController(promptService);
-    app.use('/api', promptRoutes(promptController));
+    app.use('/api/prompts', createPromptRoutes(dataSource));
 
     app.use(
       (
@@ -286,12 +284,17 @@ describe('Prompt API E2E Tests', () => {
       });
 
       it('should update only the benchmark dataset ID', async () => {
-        const anotherDataset = dataSource.getRepository(BenchmarkDataset).create({
-          input_text: 'Another test input text',
-          expected_schema: { type: 'object', properties: { test: { type: 'string' } } },
-          createdById: testUser.id,
-          organizationId: testOrganization.id,
-        });
+        const anotherDataset = dataSource
+          .getRepository(BenchmarkDataset)
+          .create({
+            input_text: 'Another test input text',
+            expected_schema: {
+              type: 'object',
+              properties: { test: { type: 'string' } },
+            },
+            createdById: testUser.id,
+            organizationId: testOrganization.id,
+          });
         await dataSource.getRepository(BenchmarkDataset).save(anotherDataset);
 
         const promptData = await createTestPrompt();
@@ -377,7 +380,9 @@ describe('Prompt API E2E Tests', () => {
     describe('GET /api/prompts - Sorting', () => {
       it('should sort by created_at in ascending order', async () => {
         const response = await request(app)
-          .get(`/api/prompts?modelId=${testModel.id}&sort_by=created_at&order=ASC`)
+          .get(
+            `/api/prompts?modelId=${testModel.id}&sort_by=created_at&order=ASC`
+          )
           .expect(200);
 
         const dates = response.body.items.map((item: any) =>
@@ -389,7 +394,9 @@ describe('Prompt API E2E Tests', () => {
 
       it('should sort by created_at in descending order (default)', async () => {
         const response = await request(app)
-          .get(`/api/prompts?modelId=${testModel.id}&sort_by=created_at&order=DESC`)
+          .get(
+            `/api/prompts?modelId=${testModel.id}&sort_by=created_at&order=DESC`
+          )
           .expect(200);
 
         const dates = response.body.items.map((item: any) =>
@@ -398,7 +405,6 @@ describe('Prompt API E2E Tests', () => {
         const sortedDates = [...dates].sort((a, b) => b - a);
         expect(dates).toEqual(sortedDates);
       });
-
     });
 
     describe('GET /api/prompts - Pagination', () => {
@@ -441,7 +447,9 @@ describe('Prompt API E2E Tests', () => {
       });
 
       it('should use default pagination when not specified', async () => {
-        const response = await request(app).get(`/api/prompts?modelId=${testModel.id}`).expect(200);
+        const response = await request(app)
+          .get(`/api/prompts?modelId=${testModel.id}`)
+          .expect(200);
 
         expect(response.body.page).toBe(1);
         expect(response.body.limit).toBe(10);
@@ -483,7 +491,9 @@ describe('Prompt API E2E Tests', () => {
 
       it('should handle invalid query parameters', async () => {
         const response = await request(app)
-          .get(`/api/prompts?modelId=${testModel.id}&page=invalid&limit=notanumber`)
+          .get(
+            `/api/prompts?modelId=${testModel.id}&page=invalid&limit=notanumber`
+          )
           .expect(200);
 
         expect(response.body.page).toBe(1);
@@ -509,7 +519,9 @@ describe('Prompt API E2E Tests', () => {
       it('should handle database connection errors gracefully', async () => {
         await dataSource.destroy();
 
-        await request(app).get(`/api/prompts?modelId=${testModel.id}`).expect(500);
+        await request(app)
+          .get(`/api/prompts?modelId=${testModel.id}`)
+          .expect(500);
 
         await dataSource.initialize();
       });
@@ -651,6 +663,5 @@ describe('Prompt API E2E Tests', () => {
       const uniqueIds = new Set(responses.map((r) => r.body.id));
       expect(uniqueIds.size).toBe(10); // All IDs should be unique
     });
-
   });
 });
