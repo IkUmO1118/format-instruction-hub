@@ -10,8 +10,12 @@ import { Prompt } from '../entities/Prompt';
 import { BenchmarkDataset } from '../entities/BenchmarkDataset';
 import { Evaluation } from '../entities/Evaluation';
 import { Config } from '../entities/Config';
-import { Organization } from '../entities/Organization';
-import { ExportUser } from '../entities/ExportUser';
+import { StandaloneLlmModel } from '../entities/standalone/LlmModel';
+import { StandaloneUser } from '../entities/standalone/User';
+import { StandalonePrompt } from '../entities/standalone/Prompt';
+import { StandaloneBenchmarkDataset } from '../entities/standalone/BenchmarkDataset';
+import { StandaloneEvaluation } from '../entities/standalone/Evaluation';
+import { StandaloneConfig } from '../entities/standalone/Config';
 
 export class ExportService {
   constructor(private dataSource: DataSource) {}
@@ -34,14 +38,8 @@ export class ExportService {
       // 1. LLMModels（全て）
       await this.copyLLMModels(sqliteDataSource);
 
-      // 2. Organizations（BenchmarkDatasetsが参照するため先にコピー）
-      await this.copyOrganizations(sqliteDataSource);
-
       // 3. Users（最小限）
       await this.copyUsers(sqliteDataSource);
-
-      // 初期ユーザーの追加
-      await SQLiteInitializer.addInitialUser(sqliteDataSource);
 
       // 4. BenchmarkDatasets（OrganizationsとUsersの後）
       await this.copyBenchmarkDatasets(sqliteDataSource);
@@ -63,7 +61,7 @@ export class ExportService {
 
   private async copyLLMModels(sqliteDataSource: DataSource): Promise<void> {
     const models = await this.dataSource.getRepository(LlmModel).find();
-    const sqliteRepo = sqliteDataSource.getRepository(LlmModel);
+    const sqliteRepo = sqliteDataSource.getRepository(StandaloneLlmModel);
 
     for (const model of models) {
       await sqliteRepo.save(model);
@@ -72,40 +70,31 @@ export class ExportService {
 
   private async copyUsers(sqliteDataSource: DataSource): Promise<void> {
     const userRepo = this.dataSource.getRepository(User);
-    const sqliteUserRepo = sqliteDataSource.getRepository(ExportUser);
+    const sqliteUserRepo = sqliteDataSource.getRepository(StandaloneUser);
 
     const users = await userRepo.find();
 
     for (const user of users) {
       // エクスポート用の最小限情報のみ（email, passwordは除外）
-      const exportUser = new ExportUser();
+      const exportUser = new StandaloneUser();
       exportUser.id = user.id;
       exportUser.username = user.username;
       exportUser.role = user.role;
-      exportUser.organizationId = user.organizationId;
       await sqliteUserRepo.save(exportUser);
     }
   }
 
   private async copyPrompts(sqliteDataSource: DataSource): Promise<void> {
     const promptRepo = this.dataSource.getRepository(Prompt);
-    const sqlitePromptRepo = sqliteDataSource.getRepository(Prompt);
-    const sqliteUserRepo = sqliteDataSource.getRepository(ExportUser);
-    const sqliteDatasetRepo = sqliteDataSource.getRepository(BenchmarkDataset);
+    const sqlitePromptRepo = sqliteDataSource.getRepository(StandalonePrompt);
+    const sqliteUserRepo = sqliteDataSource.getRepository(StandaloneUser);
+    const sqliteDatasetRepo = sqliteDataSource.getRepository(
+      StandaloneBenchmarkDataset
+    );
 
     const prompts = await promptRepo.find();
 
     for (const prompt of prompts) {
-      // created_byのユーザーが存在することを確認
-      const userExists = await sqliteUserRepo.findOne({
-        where: { id: prompt.createdById },
-      });
-
-      // benchmark_dataset_idが存在することを確認
-      const datasetExists = await sqliteDatasetRepo.findOne({
-        where: { id: prompt.benchmarkDatasetId },
-      });
-
       await sqlitePromptRepo.save(prompt);
     }
   }
@@ -114,59 +103,36 @@ export class ExportService {
     sqliteDataSource: DataSource
   ): Promise<void> {
     const datasetRepo = this.dataSource.getRepository(BenchmarkDataset);
-    const sqliteDatasetRepo = sqliteDataSource.getRepository(BenchmarkDataset);
-    const sqliteUserRepo = sqliteDataSource.getRepository(ExportUser);
+    const sqliteDatasetRepo = sqliteDataSource.getRepository(
+      StandaloneBenchmarkDataset
+    );
+    const sqliteUserRepo = sqliteDataSource.getRepository(StandaloneUser);
 
     const datasets = await datasetRepo.find();
 
     for (const dataset of datasets) {
-      // created_byのユーザーが存在することを確認
-      const userExists = await sqliteUserRepo.findOne({
-        where: { id: dataset.createdById },
-      });
-
       await sqliteDatasetRepo.save(dataset);
     }
   }
 
   private async copyEvaluations(sqliteDataSource: DataSource): Promise<void> {
     const evaluationRepo = this.dataSource.getRepository(Evaluation);
-    const sqliteEvaluationRepo = sqliteDataSource.getRepository(Evaluation);
-    const sqlitePromptRepo = sqliteDataSource.getRepository(Prompt);
-    const sqliteLlmRepo = sqliteDataSource.getRepository(LlmModel);
+    const sqliteEvaluationRepo =
+      sqliteDataSource.getRepository(StandaloneEvaluation);
+    const sqlitePromptRepo = sqliteDataSource.getRepository(StandalonePrompt);
+    const sqliteLlmRepo = sqliteDataSource.getRepository(StandaloneLlmModel);
 
     const evaluations = await evaluationRepo.find();
 
     for (const evaluation of evaluations) {
-      // prompt_idが存在することを確認
-      const promptExists = await sqlitePromptRepo.findOne({
-        where: { id: evaluation.promptId },
-      });
-
-      // model_idが存在することを確認
-      const modelExists = await sqliteLlmRepo.findOne({
-        where: { id: evaluation.modelId },
-      });
-
       await sqliteEvaluationRepo.save(evaluation);
-    }
-  }
-
-  private async copyOrganizations(sqliteDataSource: DataSource): Promise<void> {
-    const organizationRepo = this.dataSource.getRepository(Organization);
-    const sqliteOrgRepo = sqliteDataSource.getRepository(Organization);
-
-    const organizations = await organizationRepo.find();
-
-    for (const org of organizations) {
-      await sqliteOrgRepo.save(org);
     }
   }
 
   private async addStandaloneConfig(
     sqliteDataSource: DataSource
   ): Promise<void> {
-    const configRepo = sqliteDataSource.getRepository(Config);
+    const configRepo = sqliteDataSource.getRepository(StandaloneConfig);
 
     const standaloneConfig = new Config();
     standaloneConfig.mode = 'Standalone';
