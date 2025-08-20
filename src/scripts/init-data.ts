@@ -2,12 +2,12 @@ import { DataSource } from 'typeorm';
 import { getDataSourceOptions } from '../config/database.config';
 import { User } from '../entities/User';
 import { LlmModel } from '../entities/LlmModel';
-import { Config } from '../entities/Config';
-import { Export } from '../entities/Export';
-import { Organization } from '../entities/Organization';
-import { BenchmarkDataset } from '../entities/BenchmarkDataset';
-import { Prompt } from '../entities/Prompt';
-import { Evaluation } from '../entities/Evaluation';
+import { Config } from '../entities/saas/Config';
+import { Export } from '../entities/saas/Export';
+import { Organization } from '../entities/saas/Organization';
+import { BenchmarkDataset } from '../entities/saas/BenchmarkDataset';
+import { Prompt } from '../entities/saas/Prompt';
+import { Evaluation } from '../entities/saas/Evaluation';
 
 async function insertUsers(dataSource: DataSource): Promise<User[]> {
   const userRepository = dataSource.getRepository(User);

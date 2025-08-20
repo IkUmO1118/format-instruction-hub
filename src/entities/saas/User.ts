@@ -9,10 +9,10 @@ import {
   JoinColumn,
   Check,
 } from 'typeorm';
+import { Organization } from './Organization';
 import { Prompt } from './Prompt';
 import { Export } from './Export';
 import { BenchmarkDataset } from './BenchmarkDataset';
-import { Organization } from './Organization';
 
 @Entity('users')
 @Check(`"role" IN ('admin', 'user')`)

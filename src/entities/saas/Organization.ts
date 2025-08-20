@@ -26,9 +26,9 @@ export class Organization {
   @UpdateDateColumn()
   updated_at!: Date;
 
-  @OneToMany(() => User, user => user.organization)
+  @OneToMany(() => User, (user) => user.organization)
   users!: User[];
 
-  @OneToMany(() => BenchmarkDataset, dataset => dataset.organization)
+  @OneToMany(() => BenchmarkDataset, (dataset) => dataset.organization)
   benchmarkDatasets!: BenchmarkDataset[];
 }

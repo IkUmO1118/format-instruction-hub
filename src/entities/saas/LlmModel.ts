@@ -6,7 +6,6 @@ import {
   UpdateDateColumn,
   OneToMany,
 } from 'typeorm';
-import { Prompt } from './Prompt';
 
 @Entity('llm_models')
 export class LlmModel {

@@ -1,14 +1,20 @@
 import 'reflect-metadata';
 import 'dotenv/config';
 import { DataSource } from 'typeorm';
-import { User } from '../entities/User';
-import { LlmModel } from '../entities/LlmModel';
-import { Prompt } from '../entities/Prompt';
-import { BenchmarkDataset } from '../entities/BenchmarkDataset';
-import { Organization } from '../entities/Organization';
-import { Export } from '../entities/Export';
-import { Config } from '../entities/Config';
-import { Evaluation } from '../entities/Evaluation';
+import { User } from '../entities/saas/User';
+import { LlmModel } from '../entities/saas/LlmModel';
+import { Prompt } from '../entities/saas/Prompt';
+import { BenchmarkDataset } from '../entities/saas/BenchmarkDataset';
+import { Organization } from '../entities/saas/Organization';
+import { Export } from '../entities/saas/Export';
+import { Config } from '../entities/saas/Config';
+import { Evaluation } from '../entities/saas/Evaluation';
+import { StandaloneUser } from '../entities/standalone/User';
+import { StandaloneLlmModel } from '../entities/standalone/LlmModel';
+import { StandalonePrompt } from '../entities/standalone/Prompt';
+import { StandaloneBenchmarkDataset } from '../entities/standalone/BenchmarkDataset';
+import { StandaloneEvaluation } from '../entities/standalone/Evaluation';
+import { StandaloneConfig } from '../entities/standalone/Config';
 
 const colors = {
   reset: '\x1b[0m',
@@ -59,14 +65,12 @@ async function testConnection(mode: 'saas' | 'standalone') {
             type: 'sqlite' as const,
             database: process.env.SQLITE_PATH || './data/standalone.db',
             entities: [
-              User,
-              LlmModel,
-              Prompt,
-              BenchmarkDataset,
-              Organization,
-              Evaluation,
-              Export,
-              Config,
+              StandaloneUser,
+              StandaloneLlmModel,
+              StandaloneBenchmarkDataset,
+              StandalonePrompt,
+              StandaloneEvaluation,
+              StandaloneConfig,
             ],
             synchronize: true,
             logging: true,
@@ -114,34 +118,64 @@ async function testConnection(mode: 'saas' | 'standalone') {
     console.log(`\n${colors.yellow}Testing CRUD operations...${colors.reset}`);
 
     // Create
-    const userRepo = dataSource.getRepository(User);
-    const testUser = userRepo.create({
-      username: 'Test User',
-      email: `test_${Date.now()}@example.com`,
-      role: 'user',
-    });
-    await userRepo.save(testUser);
-    console.log(
-      `${colors.green}✓ CREATE: User created with ID: ${testUser.id}${colors.reset}`
-    );
+    if (mode === 'saas') {
+      const userRepo = dataSource.getRepository(User);
+      const testUser = userRepo.create({
+        username: 'Test User',
+        email: `test_${Date.now()}@example.com`,
+        role: 'user',
+      });
+      await userRepo.save(testUser);
+      console.log(
+        `${colors.green}✓ CREATE: User created with ID: ${testUser.id}${colors.reset}`
+      );
 
-    // Read
-    const foundUser = await userRepo.findOne({ where: { id: testUser.id } });
-    console.log(
-      `${colors.green}✓ READ: User found: ${foundUser?.username}${colors.reset}`
-    );
+      // Read
+      const foundUser = await userRepo.findOne({ where: { id: testUser.id } });
+      console.log(
+        `${colors.green}✓ READ: User found: ${foundUser?.username}${colors.reset}`
+      );
 
-    // Update
-    await userRepo.update(testUser.id, { username: 'Updated User' });
-    console.log(
-      `${colors.green}✓ UPDATE: User updated successfully${colors.reset}`
-    );
+      // Update
+      await userRepo.update(testUser.id, { username: 'Updated User' });
+      console.log(
+        `${colors.green}✓ UPDATE: User updated successfully${colors.reset}`
+      );
 
-    // Delete
-    await userRepo.delete(testUser.id);
-    console.log(
-      `${colors.green}✓ DELETE: User deleted successfully${colors.reset}`
-    );
+      // Delete
+      await userRepo.delete(testUser.id);
+      console.log(
+        `${colors.green}✓ DELETE: User deleted successfully${colors.reset}`
+      );
+    } else {
+      const userRepo = dataSource.getRepository(StandaloneUser);
+      const testUser = userRepo.create({
+        username: 'Test User',
+        role: 'user',
+      });
+      await userRepo.save(testUser);
+      console.log(
+        `${colors.green}✓ CREATE: User created with ID: ${testUser.id}${colors.reset}`
+      );
+
+      // Read
+      const foundUser = await userRepo.findOne({ where: { id: testUser.id } });
+      console.log(
+        `${colors.green}✓ READ: User found: ${foundUser?.username}${colors.reset}`
+      );
+
+      // Update
+      await userRepo.update(testUser.id, { username: 'Updated User' });
+      console.log(
+        `${colors.green}✓ UPDATE: User updated successfully${colors.reset}`
+      );
+
+      // Delete
+      await userRepo.delete(testUser.id);
+      console.log(
+        `${colors.green}✓ DELETE: User deleted successfully${colors.reset}`
+      );
+    }
 
     // 接続情報の表示
     console.log(`\n${colors.blue}Connection Details:${colors.reset}`);

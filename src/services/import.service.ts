@@ -1,6 +1,5 @@
 import { DataSource } from 'typeorm';
 import * as fs from 'fs';
-import * as path from 'path';
 
 export class ImportService {
   constructor(private dataSource: DataSource) {}

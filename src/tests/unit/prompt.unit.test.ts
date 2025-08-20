@@ -1,6 +1,6 @@
 import { DataSource, Repository } from 'typeorm';
 import { PromptService } from '../../services/prompt.service';
-import { Prompt } from '../../entities/Prompt';
+import { Prompt } from '../../entities/saas/Prompt';
 
 jest.mock('typeorm', () => {
   const originalModule = jest.requireActual('typeorm');

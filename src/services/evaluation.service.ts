@@ -1,5 +1,5 @@
 import { DataSource, Repository } from 'typeorm';
-import { Evaluation } from '../entities/Evaluation';
+import { Evaluation } from '../entities/saas/Evaluation';
 
 export class EvaluationService {
   private evaluationRepo: Repository<Evaluation>;

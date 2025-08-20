@@ -1,5 +1,5 @@
 import { DataSource, Repository } from 'typeorm';
-import { Prompt } from '../entities/Prompt';
+import { Prompt } from '../entities/saas/Prompt';
 
 export class PromptService {
   private promptRepo: Repository<Prompt>;

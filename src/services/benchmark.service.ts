@@ -1,5 +1,5 @@
 import { DataSource, Repository } from 'typeorm';
-import { BenchmarkDataset } from '../entities/BenchmarkDataset';
+import { BenchmarkDataset } from '../entities/saas/BenchmarkDataset';
 
 export class BenchmarkService {
   private benchmarkRepo: Repository<BenchmarkDataset>;

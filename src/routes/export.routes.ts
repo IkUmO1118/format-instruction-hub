@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { ExportController } from '../controllers/export.controller';
 import { ExportService } from '../services/export.service';
-import { AppDataSource } from '../config/database.config';
 import { DataSource } from 'typeorm';
 
 export function createExportRoutes(dataSource: DataSource): Router {
