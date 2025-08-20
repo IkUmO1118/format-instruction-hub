@@ -19,17 +19,4 @@ export class ImportService {
 
     console.log('Database initialized from:', sqlitePath);
   }
-
-  async validateDatabase(): Promise<boolean> {
-    try {
-      const userCount = await this.dataSource.getRepository('users').count();
-      const llmCount = await this.dataSource
-        .getRepository('llm_models')
-        .count();
-
-      return userCount > 0 && llmCount > 0;
-    } catch (error) {
-      return false;
-    }
-  }
 }

@@ -38,8 +38,11 @@ export class ExportService {
       // 1. LLMModels（全て）
       await this.copyLLMModels(sqliteDataSource);
 
-      // 3. Users（最小限）
+      // 2. Users（最小限）
       await this.copyUsers(sqliteDataSource);
+
+      // 3. スタンドアロン版の初回ユーザー
+      await SQLiteInitializer.addInitialUser(sqliteDataSource);
 
       // 4. BenchmarkDatasets（OrganizationsとUsersの後）
       await this.copyBenchmarkDatasets(sqliteDataSource);
@@ -87,10 +90,6 @@ export class ExportService {
   private async copyPrompts(sqliteDataSource: DataSource): Promise<void> {
     const promptRepo = this.dataSource.getRepository(Prompt);
     const sqlitePromptRepo = sqliteDataSource.getRepository(StandalonePrompt);
-    const sqliteUserRepo = sqliteDataSource.getRepository(StandaloneUser);
-    const sqliteDatasetRepo = sqliteDataSource.getRepository(
-      StandaloneBenchmarkDataset
-    );
 
     const prompts = await promptRepo.find();
 
@@ -106,7 +105,6 @@ export class ExportService {
     const sqliteDatasetRepo = sqliteDataSource.getRepository(
       StandaloneBenchmarkDataset
     );
-    const sqliteUserRepo = sqliteDataSource.getRepository(StandaloneUser);
 
     const datasets = await datasetRepo.find();
 
@@ -119,9 +117,6 @@ export class ExportService {
     const evaluationRepo = this.dataSource.getRepository(Evaluation);
     const sqliteEvaluationRepo =
       sqliteDataSource.getRepository(StandaloneEvaluation);
-    const sqlitePromptRepo = sqliteDataSource.getRepository(StandalonePrompt);
-    const sqliteLlmRepo = sqliteDataSource.getRepository(StandaloneLlmModel);
-
     const evaluations = await evaluationRepo.find();
 
     for (const evaluation of evaluations) {
