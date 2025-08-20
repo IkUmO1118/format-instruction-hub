@@ -2,7 +2,7 @@
   "mode": "standalone",
   "database": {
     "type": "sqlite",
-    "database": "./data/prompts.db",
+    "database": "./data/standalone.db",
     "synchronize": false,
     "logging": false
   },

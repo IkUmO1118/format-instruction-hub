@@ -57,7 +57,7 @@ async function testConnection(mode: 'saas' | 'standalone') {
           }
         : {
             type: 'sqlite' as const,
-            database: process.env.SQLITE_PATH || './data/prompts.db',
+            database: process.env.SQLITE_PATH || './data/standalone.db',
             entities: [
               User,
               LlmModel,
