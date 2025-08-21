@@ -11,7 +11,10 @@
     "dev:saas": "APP_MODE=saas nodemon --exec ts-node src/app.ts",
     "dev:standalone": "APP_MODE=standalone nodemon --exec ts-node src/app.ts",
     "clean": "rm -rf dist/ exports/ uploads/ data/",
-    "build:binary": "npm run build && pkg dist/app.js -t node20-linux-x64 -o prompt-api-linux",
+    "build:clean": "rm -rf dist",
+    "build:typescript": "tsc",
+    "build:binary": "pkg dist/app.js -t node18-linux-x64 -o binaries/format-instruction-api-linux --compress GZip",
+    "build:all": "npm run build:clean && npm run build:typescript && npm run build:binary",
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:generate": "npm run typeorm migration:generate -- -d src/config/database.config.ts",
     "migration:run": "npm run typeorm migration:run -- -d src/config/database.config.ts",
@@ -64,5 +67,19 @@
     "ts-jest": "^29.4.1",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
+  },
+  "pkg": {
+    "scripts": [
+      "dist/**/*.js"
+    ],
+    "assets": [
+      "config/**/*",
+      "node_modules/sqlite3/**/*",
+      "node_modules/pg/**/*"
+    ],
+    "targets": [
+      "node20-linux-x64"
+    ],
+    "outputPath": "binaries"
   }
 }
