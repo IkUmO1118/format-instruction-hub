@@ -81,7 +81,7 @@ export class ExportService {
       // エクスポート用の最小限情報のみ（email, passwordは除外）
       const exportUser = new StandaloneUser();
       exportUser.id = user.id;
-      exportUser.username = user.username;
+      exportUser.username = `user_${user.id}`;
       exportUser.role = user.role;
       await sqliteUserRepo.save(exportUser);
     }
