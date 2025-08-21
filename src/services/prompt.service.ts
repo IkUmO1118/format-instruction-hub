@@ -1,11 +1,21 @@
 import { DataSource, Repository } from 'typeorm';
 import { Prompt } from '../entities/saas/Prompt';
+import { StandalonePrompt } from '../entities/standalone/Prompt';
+import { AppConfig } from '../config/app.config';
 
 export class PromptService {
-  private promptRepo: Repository<Prompt>;
+  private promptRepo: Repository<Prompt | StandalonePrompt>;
+  private isStandalone: boolean;
 
   constructor(dataSource: DataSource) {
-    this.promptRepo = dataSource.getRepository(Prompt);
+    const config = AppConfig.getInstance();
+    this.isStandalone = config.getMode() === 'standalone';
+    
+    if (this.isStandalone) {
+      this.promptRepo = dataSource.getRepository(StandalonePrompt);
+    } else {
+      this.promptRepo = dataSource.getRepository(Prompt);
+    }
   }
 
   async create(data: {
@@ -13,7 +23,7 @@ export class PromptService {
     formatInstruction: string;
     createdById: number;
     benchmarkDatasetId: number;
-  }): Promise<Prompt> {
+  }): Promise<Prompt | StandalonePrompt> {
     try {
       const prompt = this.promptRepo.create({
         title: data.title,
@@ -27,7 +37,7 @@ export class PromptService {
     }
   }
 
-  async findById(id: number): Promise<Prompt | null> {
+  async findById(id: number): Promise<Prompt | StandalonePrompt | null> {
     try {
       return await this.promptRepo.findOne({
         where: { id },
@@ -38,7 +48,7 @@ export class PromptService {
     }
   }
 
-  async update(id: number, data: Partial<Prompt>): Promise<Prompt> {
+  async update(id: number, data: Partial<Prompt | StandalonePrompt>): Promise<Prompt | StandalonePrompt> {
     try {
       await this.promptRepo.update(id, data);
       const updated = await this.findById(id);
@@ -65,7 +75,7 @@ export class PromptService {
     modelId?: number;
     sort_by?: 'created_at' | 'f1_score';
     order?: 'ASC' | 'DESC';
-  }): Promise<{ items: Prompt[]; total: number; page: number; limit: number }> {
+  }): Promise<{ items: (Prompt | StandalonePrompt)[]; total: number; page: number; limit: number }> {
     try {
       const page = options.page || 1;
       const limit = options.limit || 10;

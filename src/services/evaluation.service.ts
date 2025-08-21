@@ -1,14 +1,24 @@
 import { DataSource, Repository } from 'typeorm';
 import { Evaluation } from '../entities/saas/Evaluation';
+import { StandaloneEvaluation } from '../entities/standalone/Evaluation';
+import { AppConfig } from '../config/app.config';
 
 export class EvaluationService {
-  private evaluationRepo: Repository<Evaluation>;
+  private evaluationRepo: Repository<Evaluation | StandaloneEvaluation>;
+  private isStandalone: boolean;
 
   constructor(dataSource: DataSource) {
-    this.evaluationRepo = dataSource.getRepository(Evaluation);
+    const config = AppConfig.getInstance();
+    this.isStandalone = config.getMode() === 'standalone';
+    
+    if (this.isStandalone) {
+      this.evaluationRepo = dataSource.getRepository(StandaloneEvaluation);
+    } else {
+      this.evaluationRepo = dataSource.getRepository(Evaluation);
+    }
   }
 
-  async findAll(): Promise<Evaluation[]> {
+  async findAll(): Promise<(Evaluation | StandaloneEvaluation)[]> {
     try {
       return await this.evaluationRepo.find();
     } catch (error) {
@@ -37,7 +47,7 @@ export class EvaluationService {
   async createEvaluation(
     promptId: number,
     modelId: number
-  ): Promise<Evaluation> {
+  ): Promise<Evaluation | StandaloneEvaluation> {
     try {
       // 同じfilter条件でevaluation_is_latest=trueのデータが存在するかチェック
       const existingEvaluation = await this.evaluationRepo.findOne({
