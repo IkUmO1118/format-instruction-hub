@@ -10,7 +10,7 @@ export class PromptService {
   constructor(dataSource: DataSource) {
     const config = AppConfig.getInstance();
     this.isStandalone = config.getMode() === 'standalone';
-    
+
     if (this.isStandalone) {
       this.promptRepo = dataSource.getRepository(StandalonePrompt);
     } else {
@@ -48,7 +48,10 @@ export class PromptService {
     }
   }
 
-  async update(id: number, data: Partial<Prompt | StandalonePrompt>): Promise<Prompt | StandalonePrompt> {
+  async update(
+    id: number,
+    data: Partial<Prompt | StandalonePrompt>
+  ): Promise<Prompt | StandalonePrompt> {
     try {
       await this.promptRepo.update(id, data);
       const updated = await this.findById(id);
@@ -75,7 +78,12 @@ export class PromptService {
     modelId?: number;
     sort_by?: 'created_at' | 'f1_score';
     order?: 'ASC' | 'DESC';
-  }): Promise<{ items: (Prompt | StandalonePrompt)[]; total: number; page: number; limit: number }> {
+  }): Promise<{
+    data: (Prompt | StandalonePrompt)[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
     try {
       const page = options.page || 1;
       const limit = options.limit || 10;
@@ -116,7 +124,7 @@ export class PromptService {
         return prompt;
       });
 
-      return { items: processedItems, total, page, limit };
+      return { data: processedItems, total, page, limit };
     } catch (error) {
       throw error;
     }
