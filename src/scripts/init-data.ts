@@ -1,7 +1,7 @@
 import { DataSource } from 'typeorm';
 import { getDataSourceOptions } from '../config/database.config';
-import { User } from '../entities/User';
-import { LlmModel } from '../entities/LlmModel';
+import { User } from '../entities/saas/User';
+import { LlmModel } from '../entities/saas/LlmModel';
 import { Config } from '../entities/saas/Config';
 import { Export } from '../entities/saas/Export';
 import { Organization } from '../entities/saas/Organization';
