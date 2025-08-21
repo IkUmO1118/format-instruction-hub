@@ -6,6 +6,6 @@ dist/
 *.sqlite
 data/
 exports/
+uploads/
 .DS_Store
-prompt-api-linux
-docs/
+format-instruction-api-linux
