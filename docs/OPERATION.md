@@ -110,6 +110,8 @@ npm install sqlite3 --save
 ./format-instruction-api-linux
 ```
 
+テーブルにスキーマが追加される
+
 ## Standalone モードの起動
 
 .env : `APP_MODE=standaloe`

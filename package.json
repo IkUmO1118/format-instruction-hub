@@ -75,10 +75,12 @@
     "assets": [
       "config/**/*",
       "node_modules/sqlite3/**/*",
+      "node_modules/sqlite3/build/**/*",
+      "node_modules/sqlite3/lib/**/*",
       "node_modules/pg/**/*"
     ],
     "targets": [
-      "node20-linux-x64"
+      "node18-linux-x64"
     ],
     "outputPath": "binaries"
   }

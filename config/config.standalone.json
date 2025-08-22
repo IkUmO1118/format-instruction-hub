@@ -3,8 +3,8 @@
   "database": {
     "type": "sqlite",
     "database": "./data/standalone.db",
-    "synchronize": false,
-    "logging": false
+    "synchronize": true,
+    "logging": true
   },
   "api": {
     "port": 3001,
