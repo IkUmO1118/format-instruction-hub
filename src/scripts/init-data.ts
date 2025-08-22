@@ -92,14 +92,6 @@ async function insertConfigs(dataSource: DataSource): Promise<void> {
         rateLimit: 100,
       },
     },
-    {
-      mode: 'Standalone' as const,
-      settings_json: {
-        maxUsers: 10,
-        features: ['basic_export'],
-        rateLimit: 50,
-      },
-    },
   ];
 
   for (const configData of configs) {
