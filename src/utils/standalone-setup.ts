@@ -29,8 +29,12 @@ export class StandaloneSetup {
   ): Promise<void> {
     const configRepo = dataSource.getRepository(StandaloneConfig);
     await configRepo.save({
-      mode: 'Standalone',
-      settings_json: {},
+      mode: 'Standalone' as const,
+      settings_json: {
+        maxUsers: 10,
+        features: ['basic_export'],
+        rateLimit: 50,
+      },
     });
   }
 }

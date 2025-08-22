@@ -160,7 +160,7 @@ describe('PromptService', () => {
       );
       expect(mockQueryBuilder.skip).toHaveBeenCalledWith(0);
       expect(mockQueryBuilder.take).toHaveBeenCalledWith(10);
-      expect(result.items).toHaveLength(2);
+      expect(result.data).toHaveLength(2);
       expect(result.total).toBe(2);
       expect(result.page).toBe(1);
       expect(result.limit).toBe(10);
@@ -238,8 +238,8 @@ describe('PromptService', () => {
 
       const result = await promptService.findAll({});
 
-      expect(result.items[0].latest_f1_score).toBe(0.85);
-      expect(result.items[0].latest_evaluation).toEqual({
+      expect(result.data[0].latest_f1_score).toBe(0.85);
+      expect(result.data[0].latest_evaluation).toEqual({
         f1_score: 0.85,
         is_latest: true,
       });
