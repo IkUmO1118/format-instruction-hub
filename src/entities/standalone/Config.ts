@@ -1,6 +1,6 @@
 import {
   Entity,
-  PrimaryColumn,
+  PrimaryGeneratedColumn,
   Column,
   CreateDateColumn,
   Check,
@@ -8,9 +8,8 @@ import {
 
 @Entity('configs')
 @Check(`"mode" IN ('SaaS', 'Standalone')`)
-@Check(`"id" = 1`)
 export class StandaloneConfig {
-  @PrimaryColumn({ default: 1 })
+  @PrimaryGeneratedColumn()
   id!: number;
 
   @Column({ type: 'varchar', length: 50, nullable: false })
