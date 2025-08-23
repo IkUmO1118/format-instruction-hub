@@ -23,7 +23,7 @@ npm run dev
 ### 本番環境（EC2）
 
 ```bash
-cd /share/prompt-sharing-backend
+cd /share/format-instruction-backend
 ./run.sh saas # SaaS 版として起動
 ./run.sh standalone # スタンドアロン版として起動
 ```
@@ -79,7 +79,7 @@ config/config.standalone.json - スタンドアロン版設定
 
 ## ディレクトリ構成
 
-/share/prompt-sharing-backend/  
+/share/format-instruction-backend/  
 ├── binaries/ # 実行ファイル  
 ├── config/ # 設定ファイル  
 ├── data/ # データファイル（SQLite 等）  

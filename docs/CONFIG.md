@@ -12,7 +12,7 @@
 ### プロジェクト構成
 
 ```
-production-deploy/
+format-instruction-backend/
 ├── config/
 │   ├── config.saas.json
 │   └── config.standalone.json

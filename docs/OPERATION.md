@@ -62,14 +62,14 @@ npm run build:all
 プロジェクトディレクトリ外に作成する
 
 ```bash
-mkdir -p test-binary
-cd test-binary
+mkdir -p format-instruction-backend
+cd format-instruction-backend
 ```
 
 必要なディレクトリ構造作成
 
 ```
-test-binary
+format-instruction-backend
 |- config
 |    - config.saas.json
 |    - config.standalone.json
