@@ -223,6 +223,12 @@ GET /api/benchmarks/1
 
 ## Bulk Export API
 
+**リクエスト:**
+
+```
+curl -X POST http://localhost:{API_PORT}/api/export -o exported.db
+```
+
 ### 出力形式（SQLite ファイル構造）
 
 Export API は以下のテーブル構造を持つ SQLite ファイルを出力します：
@@ -317,17 +323,7 @@ Body: バイナリデータ（SQLite）
 **リクエスト:**
 
 ```
-POST /api/initialize
-Content-Type: multipart/form-data
-
---boundary
-Content-Disposition: form-data;
-name="database";
-filename="export.db"
-Content-Type: application/octet-stream
-
-[Binary SQLite file data]
---boundary--
+curl -X POST http://localhost:{APT_PORT}/api/initialize -F "database=@exported.db"
 ```
 
 **レスポンス:**

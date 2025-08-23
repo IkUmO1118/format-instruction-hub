@@ -85,4 +85,6 @@ config/config.standalone.json - スタンドアロン版設定
 ├── data/ # データファイル（SQLite 等）  
 └── logs/ # ログファイル
 
-本来は prompt と llm を 1 対 1 とする要件だったが、使いやすさ等を考慮し 1 対多とする形をとった（1 つのプロンプトに対して全ての llm を用いて評価する）
+    * 本来は prompt と llm を 1 対 1 とする要件。今回は使いやすさ等を考慮し 1 対多とする形をとった（1 つのプロンプトに対して全ての llm を用いて評価する）
+
+    * スタンドアロン版は、本来「.env, package.json, package-lock.json, バイナリファイル, config」を一つのプロジェクトでユーザーに渡す。今回はexportしたexported.dbをimportしたmode=standaloneで再現する
