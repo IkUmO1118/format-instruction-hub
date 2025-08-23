@@ -4,7 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import compression from 'compression';
-import { AppDataSource, getDataSourceOptions } from './config/database.config';
+import { AppDataSource } from './config/database.config';
 import { AppConfig } from './config/app.config';
 import { DatabaseSwitcher } from './utils/database-switcher';
 import { StandaloneSetup } from './utils/standalone-setup';
@@ -37,8 +37,11 @@ async function bootstrap() {
   try {
     const config = AppConfig.getInstance();
     const mode = config.getMode();
+    const node = config.getNode();
 
-    console.log(`Starting in ${mode.toUpperCase()} mode...`);
+    console.log(
+      `Starting in ${mode.toUpperCase()} mode ${node.toUpperCase()} node...`
+    );
 
     // スタンドアロンモードの場合、初期化チェック
     if (mode === 'standalone') {
@@ -48,15 +51,10 @@ async function bootstrap() {
     const dbSwitcher = new DatabaseSwitcher();
     const dataSource = await dbSwitcher.getConnection();
 
-    const dataSourceOptions = getDataSourceOptions();
-
     // Only run migrations in production or when synchronize is disabled
-    if (
-      process.env.NODE_ENV !== 'development' ||
-      !dataSourceOptions.synchronize
-    ) {
-      await AppDataSource.runMigrations();
-    }
+    // if (node !== 'development' || !dataSource.options.synchronize) {
+    //   await dbSwitcher.runMigrations();
+    // }
 
     // ルート設定
     app.use('/api', createRoutes(dataSource));
@@ -74,6 +72,7 @@ async function bootstrap() {
     const server = app.listen(port, () => {
       console.log(`Server is running on port ${port}`);
       console.log(`Mode: ${config.getMode()}`);
+      console.log(`Node: ${config.getNode()}`);
     });
 
     const gracefulShutdown = async () => {

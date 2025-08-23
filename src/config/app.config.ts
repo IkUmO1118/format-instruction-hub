@@ -38,9 +38,11 @@ export class AppConfig {
 
   private loadConfig(): void {
     const mode = process.env.APP_MODE || 'standalone';
+    const node = process.env.NODE_ENV || 'production';
 
     // Default configuration
     this.config = {
+      node,
       mode,
       database: {
         type: mode === 'saas' ? 'postgres' : 'sqlite',
@@ -84,6 +86,9 @@ export class AppConfig {
       this.config.database.database = process.env.DB_DATABASE;
     if (process.env.API_PORT)
       this.config.api.port = parseInt(process.env.API_PORT);
+  }
+  getNode(): 'development' | 'production' {
+    return this.config.node;
   }
 
   getMode(): 'saas' | 'standalone' {
