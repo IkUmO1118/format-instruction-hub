@@ -363,7 +363,7 @@ describe('Prompt API E2E Tests', () => {
           .get(`/api/prompts?modelId=${anotherModel.id}`)
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
         expect(response.body.total).toBe(0);
       });
 
@@ -372,7 +372,7 @@ describe('Prompt API E2E Tests', () => {
           .get('/api/prompts?modelId=999')
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
         expect(response.body.total).toBe(0);
       });
     });
@@ -385,7 +385,7 @@ describe('Prompt API E2E Tests', () => {
           )
           .expect(200);
 
-        const dates = response.body.items.map((item: any) =>
+        const dates = response.body.data.map((item: any) =>
           new Date(item.created_at).getTime()
         );
         const sortedDates = [...dates].sort((a, b) => a - b);
@@ -399,7 +399,7 @@ describe('Prompt API E2E Tests', () => {
           )
           .expect(200);
 
-        const dates = response.body.items.map((item: any) =>
+        const dates = response.body.data.map((item: any) =>
           new Date(item.created_at).getTime()
         );
         const sortedDates = [...dates].sort((a, b) => b - a);
@@ -413,7 +413,7 @@ describe('Prompt API E2E Tests', () => {
           .get(`/api/prompts?modelId=${testModel.id}&page=1&limit=2`)
           .expect(200);
 
-        expect(page1Response.body.items).toHaveLength(0);
+        expect(page1Response.body.data).toHaveLength(0);
         expect(page1Response.body.page).toBe(1);
         expect(page1Response.body.limit).toBe(2);
         expect(page1Response.body.total).toBe(0);
@@ -422,7 +422,7 @@ describe('Prompt API E2E Tests', () => {
           .get(`/api/prompts?modelId=${testModel.id}&page=2&limit=2`)
           .expect(200);
 
-        expect(page2Response.body.items).toHaveLength(0);
+        expect(page2Response.body.data).toHaveLength(0);
         expect(page2Response.body.page).toBe(2);
         expect(page2Response.body.limit).toBe(2);
       });
@@ -432,7 +432,7 @@ describe('Prompt API E2E Tests', () => {
           .get(`/api/prompts?modelId=${testModel.id}&page=1&limit=10`)
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
         expect(response.body.total).toBe(0);
       });
 
@@ -441,7 +441,7 @@ describe('Prompt API E2E Tests', () => {
           .get(`/api/prompts?modelId=${testModel.id}&page=10&limit=10`)
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
         expect(response.body.page).toBe(10);
         expect(response.body.total).toBe(0);
       });
@@ -464,7 +464,7 @@ describe('Prompt API E2E Tests', () => {
           )
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
       });
 
       it('should combine filtering, sorting, and pagination', async () => {
@@ -474,7 +474,7 @@ describe('Prompt API E2E Tests', () => {
           )
           .expect(200);
 
-        expect(response.body.items).toHaveLength(0);
+        expect(response.body.data).toHaveLength(0);
       });
     });
   });
@@ -556,7 +556,7 @@ describe('Prompt API E2E Tests', () => {
       const endTime = Date.now();
       const responseTime = endTime - startTime;
 
-      expect(response.body.items).toHaveLength(0);
+      expect(response.body.data).toHaveLength(0);
       expect(response.body.total).toBe(0);
       expect(responseTime).toBeLessThan(1000); // Should respond within 1 second
     });
@@ -573,7 +573,7 @@ describe('Prompt API E2E Tests', () => {
       const endTime = Date.now();
       const responseTime = endTime - startTime;
 
-      expect(response.body.items).toHaveLength(0);
+      expect(response.body.data).toHaveLength(0);
       expect(response.body.page).toBe(5);
       expect(responseTime).toBeLessThan(1500); // Should respond within 1.5 seconds
     });
@@ -588,7 +588,7 @@ describe('Prompt API E2E Tests', () => {
       const endTime = Date.now();
       const responseTime = endTime - startTime;
 
-      expect(response.body.items).toHaveLength(0);
+      expect(response.body.data).toHaveLength(0);
       expect(response.body.page).toBe(25);
       expect(responseTime).toBeLessThan(1000);
     });
@@ -598,7 +598,7 @@ describe('Prompt API E2E Tests', () => {
         .get(`/api/prompts?modelId=${testModel.id}&page=50&limit=20`)
         .expect(200);
 
-      expect(response.body.items).toHaveLength(0);
+      expect(response.body.data).toHaveLength(0);
       expect(response.body.total).toBe(0);
     });
 
