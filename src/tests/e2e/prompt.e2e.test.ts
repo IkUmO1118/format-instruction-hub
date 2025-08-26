@@ -3,41 +3,69 @@ import { DataSource } from 'typeorm';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { BenchmarkDataset } from '../../entities/saas/BenchmarkDataset';
-import { Config } from '../../entities/saas/Config';
-import { Evaluation } from '../../entities/saas/Evaluation';
-import { Export } from '../../entities/saas/Export';
-import { LlmModel } from '../../entities/saas/LlmModel';
-import { Organization } from '../../entities/saas/Organization';
-import { Prompt } from '../../entities/saas/Prompt';
-import { User } from '../../entities/saas/User';
 import { PromptService } from '../../services/prompt.service';
 import { PromptController } from '../../controllers/prompt.controller';
 import { createPromptRoutes } from '../../routes/prompt.routes';
+
+// APP_MODEによって動的にエンティティをロード
+const appMode = process.env.APP_MODE || 'standalone';
+const isSaasMode = appMode === 'saas';
+
+// 動的インポート
+const entities = isSaasMode 
+  ? [
+      require('../../entities/saas/BenchmarkDataset').BenchmarkDataset,
+      require('../../entities/saas/Config').Config,
+      require('../../entities/saas/Evaluation').Evaluation,
+      require('../../entities/saas/Export').Export,
+      require('../../entities/saas/LlmModel').LlmModel,
+      require('../../entities/saas/Organization').Organization,
+      require('../../entities/saas/Prompt').Prompt,
+      require('../../entities/saas/User').User,
+    ]
+  : [
+      require('../../entities/standalone/BenchmarkDataset').StandaloneBenchmarkDataset,
+      require('../../entities/standalone/LlmModel').StandaloneLlmModel,
+      require('../../entities/standalone/Prompt').StandalonePrompt,
+      require('../../entities/standalone/User').StandaloneUser,
+      require('../../entities/standalone/Evaluation').StandaloneEvaluation,
+    ];
+
+// エンティティクラス
+const UserEntity = isSaasMode 
+  ? require('../../entities/saas/User').User
+  : require('../../entities/standalone/User').StandaloneUser;
+  
+const BenchmarkDatasetEntity = isSaasMode 
+  ? require('../../entities/saas/BenchmarkDataset').BenchmarkDataset
+  : require('../../entities/standalone/BenchmarkDataset').StandaloneBenchmarkDataset;
+  
+const LlmModelEntity = isSaasMode 
+  ? require('../../entities/saas/LlmModel').LlmModel
+  : require('../../entities/standalone/LlmModel').StandaloneLlmModel;
+  
+const PromptEntity = isSaasMode 
+  ? require('../../entities/saas/Prompt').Prompt
+  : require('../../entities/standalone/Prompt').StandalonePrompt;
+
+const OrganizationEntity = isSaasMode 
+  ? require('../../entities/saas/Organization').Organization
+  : null;
 
 describe('Prompt API E2E Tests', () => {
   let app: express.Application;
   let dataSource: DataSource;
   let promptService: PromptService;
-  let testUser: User;
-  let testOrganization: Organization;
-  let testModel: LlmModel;
-  let testDataset: BenchmarkDataset;
+  let testUser: any;
+  let testOrganization: any;
+  let testModel: any;
+  let testDataset: any;
 
   beforeAll(async () => {
     dataSource = new DataSource({
       type: 'sqlite',
       database: ':memory:',
-      entities: [
-        BenchmarkDataset,
-        Config,
-        Evaluation,
-        Export,
-        LlmModel,
-        Organization,
-        Prompt,
-        User,
-      ],
+      entities: entities,
       synchronize: true,
       logging: false,
     });
@@ -109,23 +137,32 @@ describe('Prompt API E2E Tests', () => {
   });
 
   async function setupTestData() {
-    const organizationRepo = dataSource.getRepository(Organization);
-    const userRepo = dataSource.getRepository(User);
-    const modelRepo = dataSource.getRepository(LlmModel);
-    const datasetRepo = dataSource.getRepository(BenchmarkDataset);
+    const userRepo = dataSource.getRepository(UserEntity);
+    const modelRepo = dataSource.getRepository(LlmModelEntity);
+    const datasetRepo = dataSource.getRepository(BenchmarkDatasetEntity);
 
-    testOrganization = organizationRepo.create({
-      name: 'Test Organization',
-      description: 'Test organization for E2E tests',
-    });
-    await organizationRepo.save(testOrganization);
+    // SaaSモードの場合のみOrganizationを作成
+    if (isSaasMode && OrganizationEntity) {
+      const organizationRepo = dataSource.getRepository(OrganizationEntity);
+      testOrganization = organizationRepo.create({
+        name: 'Test Organization',
+        description: 'Test organization for E2E tests',
+      });
+      await organizationRepo.save(testOrganization);
+    }
 
-    testUser = userRepo.create({
+    // Userの作成（SaaSとStandaloneで異なるフィールド）
+    const userData: any = {
       username: 'testuser',
-      email: 'test@example.com',
       role: 'user',
-      organizationId: testOrganization.id,
-    });
+    };
+
+    if (isSaasMode) {
+      userData.email = 'test@example.com';
+      userData.organizationId = testOrganization.id;
+    }
+
+    testUser = userRepo.create(userData);
     await userRepo.save(testUser);
 
     testModel = modelRepo.create({
@@ -135,17 +172,23 @@ describe('Prompt API E2E Tests', () => {
     });
     await modelRepo.save(testModel);
 
-    testDataset = datasetRepo.create({
+    // BenchmarkDatasetの作成
+    const datasetData: any = {
       input_text: 'Test input text',
       expected_schema: { type: 'object', properties: {} },
       createdById: testUser.id,
-      organizationId: testOrganization.id,
-    });
+    };
+
+    if (isSaasMode) {
+      datasetData.organizationId = testOrganization.id;
+    }
+
+    testDataset = datasetRepo.create(datasetData);
     await datasetRepo.save(testDataset);
   }
 
   async function cleanupPrompts() {
-    const promptRepo = dataSource.getRepository(Prompt);
+    const promptRepo = dataSource.getRepository(PromptEntity);
     await promptRepo.clear();
   }
 
@@ -160,9 +203,9 @@ describe('Prompt API E2E Tests', () => {
     return { ...defaultData, ...overrides };
   }
 
-  async function seedPrompts(count: number): Promise<Prompt[]> {
-    const prompts: Prompt[] = [];
-    const promptRepo = dataSource.getRepository(Prompt);
+  async function seedPrompts(count: number): Promise<any[]> {
+    const prompts: any[] = [];
+    const promptRepo = dataSource.getRepository(PromptEntity);
 
     for (let i = 1; i <= count; i++) {
       const prompt = promptRepo.create({
@@ -284,18 +327,23 @@ describe('Prompt API E2E Tests', () => {
       });
 
       it('should update only the benchmark dataset ID', async () => {
+        const anotherDatasetData: any = {
+          input_text: 'Another test input text',
+          expected_schema: {
+            type: 'object',
+            properties: { test: { type: 'string' } },
+          },
+          createdById: testUser.id,
+        };
+
+        if (isSaasMode) {
+          anotherDatasetData.organizationId = testOrganization.id;
+        }
+
         const anotherDataset = dataSource
-          .getRepository(BenchmarkDataset)
-          .create({
-            input_text: 'Another test input text',
-            expected_schema: {
-              type: 'object',
-              properties: { test: { type: 'string' } },
-            },
-            createdById: testUser.id,
-            organizationId: testOrganization.id,
-          });
-        await dataSource.getRepository(BenchmarkDataset).save(anotherDataset);
+          .getRepository(BenchmarkDatasetEntity)
+          .create(anotherDatasetData);
+        const savedDataset = await dataSource.getRepository(BenchmarkDatasetEntity).save(anotherDataset) as any;
 
         const promptData = await createTestPrompt();
         const createResponse = await request(app)
@@ -306,10 +354,10 @@ describe('Prompt API E2E Tests', () => {
 
         const response = await request(app)
           .put(`/api/prompts/${promptId}`)
-          .send({ benchmarkDatasetId: anotherDataset.id })
+          .send({ benchmarkDatasetId: savedDataset.id })
           .expect(200);
 
-        expect(response.body.benchmarkDatasetId).toBe(anotherDataset.id);
+        expect(response.body.benchmarkDatasetId).toBe(savedDataset.id);
         expect(response.body.title).toBe(promptData.title);
       });
 
@@ -350,11 +398,11 @@ describe('Prompt API E2E Tests', () => {
 
     describe('GET /api/prompts - Filtering', () => {
       it('should filter prompts by model ID', async () => {
-        const anotherModel = dataSource.getRepository(LlmModel).create({
+        const anotherModel = dataSource.getRepository(LlmModelEntity).create({
           name: 'Another Model',
           version: '1.0',
         });
-        await dataSource.getRepository(LlmModel).save(anotherModel);
+        await dataSource.getRepository(LlmModelEntity).save(anotherModel);
 
         const promptData = await createTestPrompt();
         await request(app).post('/api/prompts').send(promptData);
