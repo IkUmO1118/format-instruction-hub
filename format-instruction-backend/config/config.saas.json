@@ -1,0 +1,18 @@
+{
+  "mode": "saas",
+  "database": {
+    "type": "postgres",
+    "host": "localhost",
+    "port": 5432,
+    "database": "postgres",
+    "username": "postgres",
+    "password": "password"
+  },
+  "api": {
+    "port": 3000,
+    "pagination": {
+      "default_limit": 20,
+      "max_limit": 100
+    }
+  }
+}
